@@ -1,0 +1,10 @@
+{
+  "name": "Tableur Pro",
+  "short_name": "Tableur Pro",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#217346",
+  "description": "Prototype de tableur collaboratif",
+  "orientation": "any"
+}
