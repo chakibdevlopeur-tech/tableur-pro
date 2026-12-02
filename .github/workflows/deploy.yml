@@ -28,7 +28,7 @@ jobs:
         run: flutter pub get
 
       - name: Compiler pour le web
-        run: flutter build web --release
+        run: flutter build web --release --base-href "/tableur-pro/"
 
       - name: Publier le resultat sur la branche deploy
         run: |
