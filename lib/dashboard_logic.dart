@@ -1,4 +1,6 @@
 // Calculs du tableau de bord : detection automatique des colonnes et agregations.
+import 'dart:math' as math;
+
 import 'format.dart';
 import 'models.dart';
 import 'table_data.dart';
@@ -14,9 +16,17 @@ String _norm(String s) {
   return b.toString();
 }
 
-bool _has(String h, List<String> kws) {
+bool hasKw(String h, List<String> kws) {
   final n = _norm(h);
   return kws.any((k) => n.contains(k));
+}
+
+/// Colonne calculee (Annee, Mois) retrouvee par son nom.
+int? virtualCol(TableData t, String name) {
+  for (var c = 0; c < t.headers.length; c++) {
+    if (t.virtual[c] && t.headers[c] == name) return c;
+  }
+  return null;
 }
 
 /// Equivalent de la detection de colonnes de la macro VBA.
@@ -35,7 +45,7 @@ DashConfig autoDetect(TableData t) {
   final used = <int>{};
   int? find(List<String> kws) {
     for (final c in nums) {
-      if (!used.contains(c) && _has(t.headers[c], kws)) return c;
+      if (!used.contains(c) && hasKw(t.headers[c], kws)) return c;
     }
     return null;
   }
@@ -43,7 +53,7 @@ DashConfig autoDetect(TableData t) {
   cfg.m1 = find(['vente', 'montant', 'chiffre', 'revenu', 'revenue', 'sales', 'amount', 'total']);
   if (cfg.m1 == null) {
     for (final c in nums) {
-      if (!_has(t.headers[c], ['quant', 'remise', 'retour', 'cout', 'cost', 'prix'])) {
+      if (!hasKw(t.headers[c], ['quant', 'remise', 'retour', 'cout', 'cost', 'prix'])) {
         cfg.m1 = c;
         break;
       }
@@ -76,26 +86,115 @@ DashConfig autoDetect(TableData t) {
     if (d <= 30 && (best == null || d > t.distinct(best).length)) best = c;
   }
   cfg.dimC = best ?? cfg.dimA;
+  int? fourth;
+  for (final c in cands) {
+    if (c != cfg.dimA && c != cfg.dimB && c != cfg.dimC) {
+      fourth = c;
+      break;
+    }
+  }
+  cfg.dimD = fourth ?? cfg.dimB;
+
+  // comme la macro : on ouvre sur la derniere annee
+  final yc = virtualCol(t, 'Année');
+  if (yc != null) {
+    final ys = t.distinct(yc).where((y) => y.isNotEmpty).toList();
+    if (ys.isNotEmpty) cfg.filters[yc] = {ys.last};
+  }
   return cfg;
 }
 
+// ---------------------------------------------------------------- resultats
+
+class Period {
+  double t1 = 0, t2 = 0, bad = 0;
+  int count = 0, badRows = 0;
+
+  void add(List<Object?> r, DashConfig cfg) {
+    t1 += _val(r, cfg.m1);
+    t2 += _val(r, cfg.m2);
+    final b = _val(r, cfg.bad);
+    bad += b;
+    if (b > 0) badRows++;
+    count++;
+  }
+}
+
+double _val(List<Object?> r, int? c) {
+  if (c == null || c >= r.length) return 0;
+  final v = r[c];
+  return v is double ? v : 0;
+}
+
+class KpiData {
+  final String title;
+  final String valueText;
+  final String icon;
+  final bool pct;
+  final double ring; // 0..1 pour les KPI en pourcentage
+  final List<double> spark;
+  final String? change; // ex: "▲ 12,3 %"
+  final bool? good; // vrai = bonne evolution
+  final bool comparable;
+  final int pol;
+  KpiData({
+    required this.title,
+    required this.valueText,
+    required this.icon,
+    required this.pct,
+    required this.ring,
+    required this.spark,
+    required this.change,
+    required this.good,
+    required this.comparable,
+    required this.pol,
+  });
+}
+
+class AlertData {
+  final int level; // 0 ok, 1 attention, 2 critique
+  final String text;
+  AlertData(this.level, this.text);
+}
+
 class DashResult {
-  double total1 = 0;
-  double total2 = 0;
-  double totalBad = 0;
+  Period cur = Period();
+  Period? prev;
+  String prevTag = '';
+  String periodTag = 'Tout';
   int count = 0;
-  int badRows = 0;
+  bool isSales = false;
+
   List<MapEntry<String, double>> byA = [];
   List<MapEntry<String, double>> byB = [];
   List<MapEntry<String, double>> byC = [];
+  List<MapEntry<String, double>> byD = [];
+  String dField = '';
+
   List<String> months = [];
   List<double> series1 = [];
   List<double> series2 = [];
+
   List<String> heatRows = [];
   List<String> heatCols = [];
   Map<String, Map<String, double>> heat = {};
-  double heatMax = 0;
-  List<String> insights = [];
+
+  List<KpiData> kpis = [];
+  List<AlertData> alerts = [];
+
+  String title = '';
+  String subtitle = '';
+  String eyebrow = '';
+  String headline = '';
+  String subline = '';
+  String bigLabel = '';
+  String bigValue = '';
+  String? pillText;
+  bool? pillGood;
+  double? gaugeFrac;
+  String gaugePct = '';
+  String gaugeCap = '';
+  String note = '';
 }
 
 String keyOf(Object? v) {
@@ -105,112 +204,331 @@ String keyOf(Object? v) {
   return s.isEmpty ? '(vide)' : s;
 }
 
+String _mm(Object? v) {
+  final s = v?.toString() ?? '';
+  return s.length >= 7 ? s.substring(5) : '';
+}
+
+Period _sum(List<List<Object?>> rows, DashConfig cfg) {
+  final p = Period();
+  for (final r in rows) {
+    p.add(r, cfg);
+  }
+  return p;
+}
+
+List<MapEntry<String, double>> _group(List<List<Object?>> rows, int? col, int? mcol) {
+  if (col == null) return [];
+  final m = <String, double>{};
+  for (final r in rows) {
+    final k = keyOf(r[col]);
+    m[k] = (m[k] ?? 0) + _val(r, mcol);
+  }
+  final l = m.entries.toList();
+  l.sort((a, b) => b.value.compareTo(a.value));
+  return l;
+}
+
 DashResult computeDash(TableData t, DashConfig cfg) {
   final res = DashResult();
-  final rows = t.rows.where((r) {
+  final yc = virtualCol(t, 'Année');
+  final mc = virtualCol(t, 'Mois');
+  String h(int? c) => (c == null || c >= t.headers.length) ? '' : t.headers[c];
+
+  bool pass(List<Object?> r, int? skip) {
     for (final e in cfg.filters.entries) {
-      if (e.key >= r.length) continue;
-      if ((r[e.key]?.toString() ?? '') != e.value) return false;
+      if (e.key == skip || e.value.isEmpty || e.key >= r.length) continue;
+      if (!e.value.contains(r[e.key]?.toString() ?? '')) return false;
     }
     return true;
-  }).toList();
+  }
+
+  final rows = <List<Object?>>[
+    for (final r in t.rows)
+      if (pass(r, null)) r
+  ];
   res.count = rows.length;
+  final cur = _sum(rows, cfg);
+  res.cur = cur;
+  res.isSales = hasKw(h(cfg.m1), ['vente', 'sales', 'chiffre', 'revenu']);
+  res.title = res.isSales ? 'Performance des ventes' : 'Performance des données';
 
-  double val(List<Object?> r, int? c) {
-    if (c == null || c >= r.length) return 0;
-    final v = r[c];
-    return v is double ? v : 0;
+  // periode choisie et periode precedente (memes mois de l'annee d'avant)
+  if (yc != null && cfg.filters[yc] != null && cfg.filters[yc]!.isNotEmpty) {
+    res.periodTag = cfg.filters[yc]!.toList().join(', ');
   }
-
-  for (final r in rows) {
-    res.total1 += val(r, cfg.m1);
-    res.total2 += val(r, cfg.m2);
-    final b = val(r, cfg.bad);
-    res.totalBad += b;
-    if (b > 0) res.badRows++;
-  }
-
-  List<MapEntry<String, double>> group(int? col) {
-    if (col == null) return [];
-    final m = <String, double>{};
-    for (final r in rows) {
-      final k = keyOf(r[col]);
-      m[k] = (m[k] ?? 0) + val(r, cfg.m1);
+  if (yc != null && mc != null) {
+    final sel = cfg.filters[yc];
+    if (sel != null && sel.length == 1) {
+      final y = int.tryParse(sel.first);
+      if (y != null) {
+        final months = <String>{};
+        for (final r in rows) {
+          final m = _mm(r[mc]);
+          if (m.isNotEmpty) months.add(m);
+        }
+        final pRows = <List<Object?>>[
+          for (final r in t.rows)
+            if (pass(r, yc) && r[yc]?.toString() == '${y - 1}' && months.contains(_mm(r[mc]))) r
+        ];
+        if (pRows.isNotEmpty) {
+          res.prev = _sum(pRows, cfg);
+          res.prevTag = '${y - 1}';
+        }
+      }
     }
-    final l = m.entries.toList();
-    l.sort((a, b) => b.value.compareTo(a.value));
-    return l;
   }
+  final prev = res.prev;
 
-  res.byA = group(cfg.dimA);
-  res.byB = group(cfg.dimB);
-  res.byC = group(cfg.dimC);
+  // regroupements
+  res.byA = _group(rows, cfg.dimA, cfg.m1);
+  res.byB = _group(rows, cfg.dimB, cfg.m1);
+  res.byC = _group(rows, cfg.dimC, cfg.m1);
+  final dMeasure = cfg.bad ?? cfg.m2;
+  res.dField = h(dMeasure);
+  res.byD = _group(rows, cfg.dimD, dMeasure);
 
   // evolution par mois
   final dc = t.dateCol;
+  final monthMap = <String, Period>{};
   if (dc != null) {
-    final m1 = <String, double>{};
-    final m2 = <String, double>{};
     for (final r in rows) {
       final d = r[dc];
       if (d is! DateTime) continue;
       final k = '${d.year}-${d.month.toString().padLeft(2, '0')}';
-      m1[k] = (m1[k] ?? 0) + val(r, cfg.m1);
-      m2[k] = (m2[k] ?? 0) + val(r, cfg.m2);
+      monthMap.putIfAbsent(k, () => Period()).add(r, cfg);
     }
-    final keys = m1.keys.toList()..sort();
-    res.months = keys;
-    res.series1 = [for (final k in keys) m1[k] ?? 0];
-    res.series2 = [for (final k in keys) m2[k] ?? 0];
   }
+  final mKeys = monthMap.keys.toList()..sort();
+  res.months = mKeys;
+  res.series1 = [for (final k in mKeys) monthMap[k]!.t1];
+  res.series2 = [for (final k in mKeys) monthMap[k]!.t2];
 
-  // carte thermique axe 1 x axe 2
-  if (cfg.dimA != null && cfg.dimB != null && cfg.dimA != cfg.dimB) {
-    final cols = res.byB.take(8).map((e) => e.key).toList();
+  // carte thermique : axe 1 x mois (12 derniers mois)
+  if (cfg.dimA != null && dc != null && mKeys.isNotEmpty) {
+    final cols = mKeys.length > 12 ? mKeys.sublist(mKeys.length - 12) : mKeys;
     final rowsK = res.byA.take(8).map((e) => e.key).toList();
     final heat = <String, Map<String, double>>{for (final k in rowsK) k: {}};
     for (final r in rows) {
+      final d = r[dc];
+      if (d is! DateTime) continue;
+      final mk = '${d.year}-${d.month.toString().padLeft(2, '0')}';
       final a = keyOf(r[cfg.dimA!]);
-      final b = keyOf(r[cfg.dimB!]);
-      if (!heat.containsKey(a) || !cols.contains(b)) continue;
-      heat[a]![b] = (heat[a]![b] ?? 0) + val(r, cfg.m1);
-    }
-    var mx = 0.0;
-    for (final m in heat.values) {
-      for (final v in m.values) {
-        if (v > mx) mx = v;
-      }
+      if (!heat.containsKey(a) || !cols.contains(mk)) continue;
+      heat[a]![mk] = (heat[a]![mk] ?? 0) + _val(r, cfg.m1);
     }
     res.heatRows = rowsK;
     res.heatCols = cols;
     res.heat = heat;
-    res.heatMax = mx;
   }
 
-  // phrases d'analyse
-  String h(int? c) => c == null ? '' : t.headers[c];
-  if (res.byA.isNotEmpty && res.total1 > 0) {
-    final top = res.byA.first;
-    res.insights.add(
-        'Meilleur(e) ${h(cfg.dimA).toLowerCase()} : ${top.key} (${fmtNum(top.value / res.total1 * 100, maxDec: 1)} % du total).');
+  // indicateurs (KPI)
+  List<double> sp(double Function(Period) f) => [for (final k in mKeys) f(monthMap[k]!)];
+  double marge(Period p) => p.t1 == 0 ? 0 : (p.t1 - p.t2) / p.t1;
+  double moy(Period p) => p.count == 0 ? 0 : p.t1 / p.count;
+  final costLike = hasKw(h(cfg.m2), ['cout', 'cost', 'charge', 'depense', 'achat']);
+  final noun = res.isSales ? 'Transactions' : 'Enregistrements';
+
+  void addK(String title, double cv, double? pv,
+      {required int pol,
+      required String icon,
+      required List<double> spark,
+      String fmt = 'n'}) {
+    String? chg;
+    bool? up;
+    if (pv != null && pol != 0) {
+      if (fmt == 'p') {
+        final d = (cv - pv) * 100;
+        chg = '${d >= 0 ? '▲' : '▼'} ${fmtNum(d.abs(), maxDec: 1)} pt';
+        up = d >= 0;
+      } else if (pv != 0) {
+        final c = (cv - pv) / pv.abs();
+        chg = '${c >= 0 ? '▲' : '▼'} ${fmtNum(c.abs() * 100, maxDec: 1)} %';
+        up = c >= 0;
+      }
+    }
+    final String vt;
+    if (fmt == 'p') {
+      vt = '${fmtNum(cv * 100, maxDec: 1)} %';
+    } else if (fmt == 'i') {
+      vt = fmtNum(cv, maxDec: 0);
+    } else {
+      vt = fmtCompact(cv);
+    }
+    res.kpis.add(KpiData(
+      title: title,
+      valueText: vt,
+      icon: icon,
+      pct: fmt == 'p',
+      ring: fmt == 'p' ? cv.clamp(0.0, 1.0).toDouble() : 0.0,
+      spark: spark,
+      change: chg,
+      good: up == null ? null : (up == (pol > 0)),
+      comparable: pv != null && pol != 0,
+      pol: pol,
+    ));
   }
-  if (res.byC.length > 1 && cfg.dimC != null) {
-    final low = res.byC.last;
-    res.insights.add(
-        '${h(cfg.dimC)} le plus faible : ${low.key} (${fmtCompact(low.value)}).');
+
+  if (cfg.m1 != null) {
+    addK('Total ${h(cfg.m1)}', cur.t1, prev?.t1,
+        pol: 1, icon: res.isSales ? 'money' : 'chart', spark: sp((p) => p.t1));
   }
-  if (res.months.isNotEmpty) {
+  if (cfg.m2 != null) {
+    addK('Total ${h(cfg.m2)}', cur.t2, prev?.t2,
+        pol: costLike ? -1 : 1, icon: 'cost', spark: sp((p) => p.t2));
+    addK('Marge %', marge(cur), prev == null ? null : marge(prev),
+        pol: 1, icon: 'percent', spark: sp(marge), fmt: 'p');
+  }
+  addK(noun, cur.count.toDouble(), prev?.count.toDouble(),
+      pol: 1, icon: 'records', spark: sp((p) => p.count.toDouble()), fmt: 'i');
+  if (cfg.m1 != null) {
+    addK('Moy. ${h(cfg.m1)}', moy(cur), prev == null ? null : moy(prev),
+        pol: 1, icon: 'avg', spark: sp(moy));
+  }
+  if (cfg.bad != null) {
+    addK('Total ${h(cfg.bad)}', cur.bad, prev?.bad,
+        pol: -1, icon: 'alert', spark: sp((p) => p.bad), fmt: 'i');
+  }
+  if (cfg.dimA != null) {
+    if (res.kpis.length < 6) {
+      addK('Nombre de ${h(cfg.dimA).toLowerCase()}', res.byA.length.toDouble(), null,
+          pol: 0, icon: 'pin', spark: const [], fmt: 'i');
+    }
+    if (res.kpis.length < 6 && cur.t1 != 0 && res.byA.isNotEmpty) {
+      addK('Part du leader · ${h(cfg.dimA)}', res.byA.first.value / cur.t1, null,
+          pol: 0, icon: 'trophy', spark: const [], fmt: 'p');
+    }
+  }
+  if (res.kpis.length > 6) res.kpis = res.kpis.sublist(0, 6);
+
+  // carte "a la une"
+  res.eyebrow = 'À LA UNE  ·  ${res.periodTag}';
+  final total = cur.t1;
+  final mName = h(cfg.m1);
+  if (res.byA.length >= 2 && total != 0) {
+    final share = (res.byA[0].value + res.byA[1].value) / total * 100;
+    res.headline =
+        '${res.byA[0].key} et ${res.byA[1].key} concentrent ${fmtNum(share, maxDec: 0)} % du total ($mName).';
+  } else if (res.byA.isNotEmpty) {
+    res.headline = 'Top ${h(cfg.dimA).toLowerCase()} : ${res.byA[0].key}.';
+  } else {
+    res.headline = 'Aucune donnée pour les filtres actuels.';
+  }
+  if (res.series1.length >= 3) {
+    final avg = res.series1.reduce((a, b) => a + b) / res.series1.length;
     var bi = 0;
     for (var i = 1; i < res.series1.length; i++) {
       if (res.series1[i] > res.series1[bi]) bi = i;
     }
-    res.insights.add(
-        'Mois le plus fort : ${monthLabel(res.months[bi])} (${fmtCompact(res.series1[bi])}).');
+    if (avg > 0) {
+      res.headline +=
+          ' ${monthLabel(res.months[bi])} est le pic à ${fmtCompact(res.series1[bi])}, ${fmtNum((res.series1[bi] / avg - 1) * 100, maxDec: 0)} % au-dessus de la moyenne.';
+    }
   }
-  if (cfg.bad != null && res.count > 0) {
-    res.insights.add(
-        '${res.badRows} lignes avec ${h(cfg.bad).toLowerCase()} sur ${res.count} (${fmtNum(res.badRows / res.count * 100, maxDec: 1)} %).');
+  if (res.byA.length >= 2) {
+    final low = res.byA.last;
+    res.subline =
+        'Top ${h(cfg.dimA)} : ${res.byA.first.key} - ${fmtCompact(res.byA.first.value)} sur ${fmtCompact(total)}    Plus bas : ${low.key} - ${fmtCompact(low.value)}';
   }
+  res.bigLabel = 'Total $mName  ·  ${res.periodTag}';
+  res.bigValue = total.abs() >= 1e9 ? fmtCompact(total) : fmtNum(total, maxDec: 0);
+  res.note = '${fmtNum(res.count.toDouble(), maxDec: 0)} ${noun.toLowerCase()} dans les filtres actuels';
+  if (prev != null && prev.t1 != 0) {
+    final c = (cur.t1 - prev.t1) / prev.t1.abs();
+    res.pillText = '${c >= 0 ? '▲' : '▼'} ${fmtNum(c.abs() * 100, maxDec: 1)} %  vs ${res.prevTag}';
+    res.pillGood = c >= 0;
+    final ratio = cur.t1 / prev.t1;
+    res.gaugeFrac = ratio.clamp(0.0, 1.0).toDouble();
+    res.gaugePct = '${fmtNum(ratio * 100, maxDec: 0)} %';
+    res.gaugeCap = 'de ${res.prevTag}';
+  }
+
+  // alertes
+  final al = <AlertData>[];
+  if (prev != null && prev.t1 != 0) {
+    final c = (cur.t1 - prev.t1) / prev.t1.abs();
+    final lvl = c < -0.10 ? 2 : (c < 0 ? 1 : 0);
+    al.add(AlertData(lvl,
+        '$mName ${c >= 0 ? '+' : '-'}${fmtNum(c.abs() * 100, maxDec: 1)} % vs ${res.prevTag}'));
+  } else if (res.byA.isNotEmpty && total != 0) {
+    final s = res.byA.first.value / total;
+    al.add(AlertData(s >= 0.5 ? 2 : (s >= 0.35 ? 1 : 0),
+        '${res.byA.first.key} (leader) représente ${fmtNum(s * 100, maxDec: 0)} % du total ($mName)'));
+  } else {
+    al.add(AlertData(0, 'Aucune donnée pour les filtres actuels'));
+  }
+  if (cfg.bad != null && cur.count > 0) {
+    final rate = cur.bad / cur.count;
+    al.add(AlertData(rate >= 0.15 ? 2 : (rate >= 0.08 ? 1 : 0),
+        '${h(cfg.bad)} : ${fmtNum(rate * 100, maxDec: 1)} % par ligne'));
+  } else if (res.byA.length > 3 && total != 0) {
+    final top3 = res.byA.take(3).fold<double>(0, (p, e) => p + e.value) / total;
+    al.add(AlertData(top3 >= 0.8 ? 2 : (top3 >= 0.6 ? 1 : 0),
+        'Les 3 premiers (${h(cfg.dimA)}) pèsent ${fmtNum(top3 * 100, maxDec: 0)} %'));
+  } else {
+    al.add(AlertData(0, 'Concentration : trop peu d’éléments pour la mesurer'));
+  }
+
+  // qualite des donnees (sur toutes les donnees)
+  var nonVirtual = 0;
+  for (var c = 0; c < t.headers.length; c++) {
+    if (!t.virtual[c]) nonVirtual++;
+  }
+  var blankRows = 0;
+  var dupRows = 0;
+  final seen = <String>{};
+  for (final r in t.rows) {
+    var blank = false;
+    for (var c = 0; c < nonVirtual; c++) {
+      final v = r[c];
+      if (v == null || (v is String && v.trim().isEmpty)) {
+        blank = true;
+        break;
+      }
+    }
+    if (blank) blankRows++;
+    if (!seen.add(r.sublist(0, nonVirtual).join('|'))) dupRows++;
+  }
+  final issues = blankRows + dupRows;
+  final n = t.rows.length;
+  final dq = n == 0 ? 0.0 : issues / n;
+  al.add(AlertData(
+      dq >= 0.10 ? 2 : (issues > 0 ? 1 : 0),
+      issues == 0
+          ? 'Aucun problème de qualité des données'
+          : '${fmtNum(issues.toDouble(), maxDec: 0)} problèmes de données (lignes vides ou doublons)'));
+
+  // valeurs atypiques de la mesure principale (sur toutes les donnees)
+  if (cfg.m1 != null && n > 4) {
+    final vals = <double>[
+      for (final r in t.rows)
+        if (r[cfg.m1!] is double) r[cfg.m1!] as double
+    ]..sort();
+    if (vals.length > 4) {
+      final q1 = vals[(vals.length * 0.25).floor()];
+      final q3 = vals[math.min(vals.length - 1, (vals.length * 0.75).floor())];
+      final lim = q3 + 3 * (q3 - q1);
+      final out = vals.where((v) => v > lim).length;
+      final rate = out / vals.length;
+      al.add(AlertData(
+          rate >= 0.05 ? 2 : (out > 0 ? 1 : 0),
+          out == 0
+              ? 'Aucune valeur atypique pour $mName'
+              : '$out valeurs atypiques pour $mName'));
+    }
+  }
+  while (al.length < 4) {
+    al.add(AlertData(0, 'Contrôle non applicable'));
+  }
+  res.alerts = al;
+
+  // sous-titre
+  final parts = <String>[];
+  if (t.dateCol != null && mKeys.isNotEmpty) {
+    parts.add('${monthLabel(mKeys.first)} – ${monthLabel(mKeys.last)}');
+  }
+  parts.add('${fmtNum(res.count.toDouble(), maxDec: 0)} lignes');
+  res.subtitle = parts.join('   ·   ');
   return res;
 }
 

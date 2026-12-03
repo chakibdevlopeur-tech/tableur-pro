@@ -26,10 +26,27 @@ class DashConfig {
   int? m1; // mesure principale (ex: Ventes)
   int? m2; // mesure secondaire (ex: Cout)
   int? bad; // mesure "negative" (ex: Retours)
-  int? dimA; // axe 1 (barres)
+  int? dimA; // axe 1 (barres, carte thermique)
   int? dimB; // axe 2 (anneau)
-  int? dimC; // axe 3 (top 5)
-  final Map<int, String> filters = {}; // colonne -> valeur choisie
+  int? dimC; // axe 3 (classement top 5)
+  int? dimD; // axe 4 (graphique de la mesure negative)
+  final Map<int, Set<String>> filters = {}; // colonne -> valeurs choisies (vide = tout)
+  bool night = true; // design Nuit / Jour
+  String accent = 'indigo'; // indigo, emerald, ocean, rose, amber
+  int anim = 0; // change quand on clique sur "Animer"
+
+  void copyDetected(DashConfig n) {
+    m1 = n.m1;
+    m2 = n.m2;
+    bad = n.bad;
+    dimA = n.dimA;
+    dimB = n.dimB;
+    dimC = n.dimC;
+    dimD = n.dimD;
+    filters
+      ..clear()
+      ..addAll(n.filters);
+  }
 }
 
 class PivotConfig {
