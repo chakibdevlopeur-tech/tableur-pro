@@ -27,6 +27,10 @@ jobs:
       - name: Telecharger les dependances
         run: flutter pub get
 
+      - name: Lancer les tests (n'empeche pas la publication)
+        continue-on-error: true
+        run: flutter test
+
       - name: Compiler pour le web
         run: flutter build web --release --base-href "/tableur-pro/"
 
