@@ -109,42 +109,60 @@ ecrire('exercices',
 
 # ----------------------------------------------------------------------------- nomenclature 2026
 E, M, A = 'DG & Agences', 'Mensuel', 'Annuel'
-AG, DGU = 'Agences Uniquement', 'DG Uniquement'
+AG = 'Agences Uniquement'
+# 5 budgets : Exploitation (Fonctionnement, Équipement) et Métier (Formation JP, Financement, Recouvrement)
 # (id, niveau, parent, bud, chap, rub, art, sa, intitulé, périmètre, suivi, imputable, fiche)
 NOM = [
-    ('PRM-B01', 'Budget', '', 'BUD-EXP', '', '', '', '', "Budget d'Exploitation", E, M, 'Non', 'Non'),
-    ('PRM-B02', 'Budget', '', 'BUD-MET-AG', '', '', '', '', 'Budget Métier — Agences Wilaya', AG, A, 'Non', 'Non'),
-    ('PRM-B03', 'Budget', '', 'BUD-MET-DG', '', '', '', '', 'Budget Métier — Direction Générale', DGU, A, 'Non', 'Non'),
-    ('PRM-C01', 'Chapitre', 'PRM-B01', 'BUD-EXP', 'CH-61', '', '', '', 'Chapitre 61 : Services Extérieurs & Loyers', E, M, 'Non', 'Non'),
-    ('PRM-C03', 'Chapitre', 'PRM-B01', 'BUD-EXP', 'CH-62', '', '', '', 'Chapitre 62 : Fournitures & Consommables', E, M, 'Non', 'Non'),
-    ('PRM-C04', 'Chapitre', 'PRM-B01', 'BUD-EXP', 'CH-63', '', '', '', 'Chapitre 63 : Missions & Déplacements', E, M, 'Non', 'Non'),
-    ('PRM-C05', 'Chapitre', 'PRM-B01', 'BUD-EXP', 'CH-64', '', '', '', 'Chapitre 64 : Communication & Télécoms', E, M, 'Non', 'Non'),
-    ('PRM-C02', 'Chapitre', 'PRM-B02', 'BUD-MET-AG', 'CH-70', '', '', '', 'Chapitre 70 : Accompagnement Jeunes Entrepreneurs', AG, M, 'Non', 'Non'),
-    ('PRM-C06', 'Chapitre', 'PRM-B02', 'BUD-MET-AG', 'CH-71', '', '', '', 'Chapitre 71 : Financement des projets jeunes', AG, A, 'Non', 'Non'),
-    ('PRM-C07', 'Chapitre', 'PRM-B03', 'BUD-MET-DG', 'CH-80', '', '', '', 'Chapitre 80 : Pilotage & Financement central', DGU, A, 'Non', 'Non'),
-    ('PRM-R01', 'Rubrique', 'PRM-C01', 'BUD-EXP', 'CH-61', 'RUB-611', '', '', 'Loyers et charges locatives', E, M, 'Non', 'Oui'),
-    ('PRM-R03', 'Rubrique', 'PRM-C01', 'BUD-EXP', 'CH-61', 'RUB-612', '', '', 'Eau, énergie et entretien', E, M, 'Non', 'Non'),
-    ('PRM-R04', 'Rubrique', 'PRM-C03', 'BUD-EXP', 'CH-62', 'RUB-621', '', '', 'Fournitures de bureau', E, M, 'Non', 'Oui'),
-    ('PRM-R05', 'Rubrique', 'PRM-C03', 'BUD-EXP', 'CH-62', 'RUB-622', '', '', 'Carburant et entretien véhicules', E, M, 'Non', 'Oui'),
-    ('PRM-R06', 'Rubrique', 'PRM-C04', 'BUD-EXP', 'CH-63', 'RUB-631', '', '', 'Missions et déplacements', E, M, 'Non', 'Oui'),
-    ('PRM-R07', 'Rubrique', 'PRM-C05', 'BUD-EXP', 'CH-64', 'RUB-641', '', '', 'Téléphonie et internet', E, M, 'Non', 'Non'),
-    ('PRM-R02', 'Rubrique', 'PRM-C02', 'BUD-MET-AG', 'CH-70', 'RUB-701', '', '', "Formation et ateliers d'entrepreneuriat", AG, M, 'Non', 'Oui'),
-    ('PRM-R08', 'Rubrique', 'PRM-C02', 'BUD-MET-AG', 'CH-70', 'RUB-702', '', '', 'Événements et salons', AG, A, 'Non', 'Oui'),
-    ('PRM-R09', 'Rubrique', 'PRM-C06', 'BUD-MET-AG', 'CH-71', 'RUB-711', '', '', 'Micro-financement', AG, A, 'Non', 'Oui'),
-    ('PRM-R10', 'Rubrique', 'PRM-C07', 'BUD-MET-DG', 'CH-80', 'RUB-801', '', '', 'Financement des projets (enveloppe centrale)', DGU, A, 'Non', 'Oui'),
-    ('PRM-R11', 'Rubrique', 'PRM-C07', 'BUD-MET-DG', 'CH-80', 'RUB-802', '', '', 'Recouvrement', DGU, A, 'Non', 'Oui'),
-    ('PRM-A01', 'Article', 'PRM-R01', 'BUD-EXP', 'CH-61', 'RUB-611', 'ART-6111', '', 'Loyers administratifs et locaux', E, M, 'Oui', 'Oui'),
-    ('PRM-SA01', 'Sous-Article', 'PRM-A01', 'BUD-EXP', 'CH-61', 'RUB-611', 'ART-6111', 'SA-61111', 'Charges locatives mensuelles', E, M, 'Oui', 'Oui'),
-    ('PRM-A03', 'Article', 'PRM-R03', 'BUD-EXP', 'CH-61', 'RUB-612', 'ART-6121', '', 'Eau, électricité, gaz', E, M, 'Oui', 'Non'),
-    ('PRM-A04', 'Article', 'PRM-R04', 'BUD-EXP', 'CH-62', 'RUB-621', 'ART-6211', '', 'Fournitures de bureau et consommables', E, M, 'Oui', 'Oui'),
-    ('PRM-A05', 'Article', 'PRM-R05', 'BUD-EXP', 'CH-62', 'RUB-622', 'ART-6221', '', 'Carburant', E, M, 'Oui', 'Oui'),
-    ('PRM-A06', 'Article', 'PRM-R06', 'BUD-EXP', 'CH-63', 'RUB-631', 'ART-6311', '', 'Frais de mission et déplacement', E, M, 'Oui', 'Oui'),
-    ('PRM-A07', 'Article', 'PRM-R07', 'BUD-EXP', 'CH-64', 'RUB-641', 'ART-6411', '', 'Abonnements téléphone et internet', E, M, 'Oui', 'Non'),
-    ('PRM-A02', 'Article', 'PRM-R02', 'BUD-MET-AG', 'CH-70', 'RUB-701', 'ART-7011', '', 'Sessions de formation et coaching', AG, M, 'Oui', 'Oui'),
-    ('PRM-A08', 'Article', 'PRM-R08', 'BUD-MET-AG', 'CH-70', 'RUB-702', 'ART-7021', '', 'Salons et événements entrepreneuriat', AG, A, 'Oui', 'Oui'),
-    ('PRM-A09', 'Article', 'PRM-R09', 'BUD-MET-AG', 'CH-71', 'RUB-711', 'ART-7111', '', 'Micro-financement de jeunes porteurs de projets', AG, A, 'Oui', 'Oui'),
-    ('PRM-A10', 'Article', 'PRM-R10', 'BUD-MET-DG', 'CH-80', 'RUB-801', 'ART-8011', '', "Prêts d'honneur — enveloppe centrale", DGU, A, 'Oui', 'Oui'),
-    ('PRM-A11', 'Article', 'PRM-R11', 'BUD-MET-DG', 'CH-80', 'RUB-802', 'ART-8021', '', 'Frais de recouvrement', DGU, A, 'Oui', 'Oui'),
+    ('PRM-B01', 'Budget', '', 'BUD-FONC', '', '', '', '', 'Budget de Fonctionnement', E, M, 'Non', 'Non'),
+    ('PRM-B05', 'Budget', '', 'BUD-EQUIP', '', '', '', '', "Budget d'Équipement", E, A, 'Non', 'Non'),
+    ('PRM-B02', 'Budget', '', 'BUD-FORM', '', '', '', '', 'Budget Formation JP', AG, M, 'Non', 'Non'),
+    ('PRM-B03', 'Budget', '', 'BUD-FIN', '', '', '', '', 'Budget Financement', E, A, 'Non', 'Non'),
+    ('PRM-B04', 'Budget', '', 'BUD-REC', '', '', '', '', 'Budget Recouvrement', E, A, 'Non', 'Non'),
+    # --- Fonctionnement
+    ('PRM-C01', 'Chapitre', 'PRM-B01', 'BUD-FONC', 'CH-61', '', '', '', 'Chapitre 61 : Services Extérieurs & Loyers', E, M, 'Non', 'Non'),
+    ('PRM-C03', 'Chapitre', 'PRM-B01', 'BUD-FONC', 'CH-62', '', '', '', 'Chapitre 62 : Fournitures & Consommables', E, M, 'Non', 'Non'),
+    ('PRM-C04', 'Chapitre', 'PRM-B01', 'BUD-FONC', 'CH-63', '', '', '', 'Chapitre 63 : Missions & Déplacements', E, M, 'Non', 'Non'),
+    ('PRM-C05', 'Chapitre', 'PRM-B01', 'BUD-FONC', 'CH-64', '', '', '', 'Chapitre 64 : Communication & Télécoms', E, M, 'Non', 'Non'),
+    ('PRM-R01', 'Rubrique', 'PRM-C01', 'BUD-FONC', 'CH-61', 'RUB-611', '', '', 'Loyers et charges locatives', E, M, 'Non', 'Oui'),
+    ('PRM-R03', 'Rubrique', 'PRM-C01', 'BUD-FONC', 'CH-61', 'RUB-612', '', '', 'Eau, énergie et entretien', E, M, 'Non', 'Non'),
+    ('PRM-R04', 'Rubrique', 'PRM-C03', 'BUD-FONC', 'CH-62', 'RUB-621', '', '', 'Fournitures de bureau', E, M, 'Non', 'Oui'),
+    ('PRM-R05', 'Rubrique', 'PRM-C03', 'BUD-FONC', 'CH-62', 'RUB-622', '', '', 'Carburant et entretien véhicules', E, M, 'Non', 'Oui'),
+    ('PRM-R06', 'Rubrique', 'PRM-C04', 'BUD-FONC', 'CH-63', 'RUB-631', '', '', 'Missions et déplacements', E, M, 'Non', 'Oui'),
+    ('PRM-R07', 'Rubrique', 'PRM-C05', 'BUD-FONC', 'CH-64', 'RUB-641', '', '', 'Téléphonie et internet', E, M, 'Non', 'Non'),
+    ('PRM-A01', 'Article', 'PRM-R01', 'BUD-FONC', 'CH-61', 'RUB-611', 'ART-6111', '', 'Loyers administratifs et locaux', E, M, 'Oui', 'Oui'),
+    ('PRM-SA01', 'Sous-Article', 'PRM-A01', 'BUD-FONC', 'CH-61', 'RUB-611', 'ART-6111', 'SA-61111', 'Charges locatives mensuelles', E, M, 'Oui', 'Oui'),
+    ('PRM-A03', 'Article', 'PRM-R03', 'BUD-FONC', 'CH-61', 'RUB-612', 'ART-6121', '', 'Eau, électricité, gaz', E, M, 'Oui', 'Non'),
+    ('PRM-A04', 'Article', 'PRM-R04', 'BUD-FONC', 'CH-62', 'RUB-621', 'ART-6211', '', 'Fournitures de bureau et consommables', E, M, 'Oui', 'Oui'),
+    ('PRM-A05', 'Article', 'PRM-R05', 'BUD-FONC', 'CH-62', 'RUB-622', 'ART-6221', '', 'Carburant', E, M, 'Oui', 'Oui'),
+    ('PRM-A06', 'Article', 'PRM-R06', 'BUD-FONC', 'CH-63', 'RUB-631', 'ART-6311', '', 'Frais de mission et déplacement', E, M, 'Oui', 'Oui'),
+    ('PRM-A07', 'Article', 'PRM-R07', 'BUD-FONC', 'CH-64', 'RUB-641', 'ART-6411', '', 'Abonnements téléphone et internet', E, M, 'Oui', 'Non'),
+    # --- Équipement
+    ('PRM-C08', 'Chapitre', 'PRM-B05', 'BUD-EQUIP', 'CH-21', '', '', '', 'Chapitre 21 : Matériel & équipements informatiques', E, A, 'Non', 'Non'),
+    ('PRM-C09', 'Chapitre', 'PRM-B05', 'BUD-EQUIP', 'CH-22', '', '', '', 'Chapitre 22 : Mobilier & aménagements', E, A, 'Non', 'Non'),
+    ('PRM-R12', 'Rubrique', 'PRM-C08', 'BUD-EQUIP', 'CH-21', 'RUB-211', '', '', 'Matériel informatique', E, A, 'Non', 'Oui'),
+    ('PRM-R13', 'Rubrique', 'PRM-C09', 'BUD-EQUIP', 'CH-22', 'RUB-221', '', '', 'Mobilier de bureau', E, A, 'Non', 'Oui'),
+    ('PRM-R14', 'Rubrique', 'PRM-C09', 'BUD-EQUIP', 'CH-22', 'RUB-222', '', '', 'Aménagement des locaux', E, A, 'Non', 'Oui'),
+    ('PRM-A12', 'Article', 'PRM-R12', 'BUD-EQUIP', 'CH-21', 'RUB-211', 'ART-2111', '', 'Ordinateurs et périphériques', E, A, 'Oui', 'Oui'),
+    ('PRM-A13', 'Article', 'PRM-R13', 'BUD-EQUIP', 'CH-22', 'RUB-221', 'ART-2211', '', 'Mobilier de bureau', E, A, 'Oui', 'Oui'),
+    ('PRM-A14', 'Article', 'PRM-R14', 'BUD-EQUIP', 'CH-22', 'RUB-222', 'ART-2221', '', 'Travaux d\'aménagement', E, A, 'Oui', 'Oui'),
+    # --- Formation JP (agences)
+    ('PRM-C02', 'Chapitre', 'PRM-B02', 'BUD-FORM', 'CH-70', '', '', '', 'Chapitre 70 : Accompagnement Jeunes Entrepreneurs', AG, M, 'Non', 'Non'),
+    ('PRM-R02', 'Rubrique', 'PRM-C02', 'BUD-FORM', 'CH-70', 'RUB-701', '', '', "Formation et ateliers d'entrepreneuriat", AG, M, 'Non', 'Oui'),
+    ('PRM-R08', 'Rubrique', 'PRM-C02', 'BUD-FORM', 'CH-70', 'RUB-702', '', '', 'Événements et salons', AG, A, 'Non', 'Oui'),
+    ('PRM-A02', 'Article', 'PRM-R02', 'BUD-FORM', 'CH-70', 'RUB-701', 'ART-7011', '', 'Sessions de formation et coaching', AG, M, 'Oui', 'Oui'),
+    ('PRM-A08', 'Article', 'PRM-R08', 'BUD-FORM', 'CH-70', 'RUB-702', 'ART-7021', '', 'Salons et événements entrepreneuriat', AG, A, 'Oui', 'Oui'),
+    # --- Financement
+    ('PRM-C06', 'Chapitre', 'PRM-B03', 'BUD-FIN', 'CH-71', '', '', '', 'Chapitre 71 : Financement des projets jeunes', E, A, 'Non', 'Non'),
+    ('PRM-R09', 'Rubrique', 'PRM-C06', 'BUD-FIN', 'CH-71', 'RUB-711', '', '', "Prêts d'honneur", E, A, 'Non', 'Oui'),
+    ('PRM-R10', 'Rubrique', 'PRM-C06', 'BUD-FIN', 'CH-71', 'RUB-712', '', '', 'Micro-financement', E, A, 'Non', 'Oui'),
+    ('PRM-A09', 'Article', 'PRM-R09', 'BUD-FIN', 'CH-71', 'RUB-711', 'ART-7111', '', "Prêts d'honneur aux jeunes porteurs de projets", E, A, 'Oui', 'Oui'),
+    ('PRM-A10', 'Article', 'PRM-R10', 'BUD-FIN', 'CH-71', 'RUB-712', 'ART-7121', '', 'Micro-financement de projets', E, A, 'Oui', 'Oui'),
+    # --- Recouvrement
+    ('PRM-C07', 'Chapitre', 'PRM-B04', 'BUD-REC', 'CH-80', '', '', '', 'Chapitre 80 : Recouvrement des créances', E, M, 'Non', 'Non'),
+    ('PRM-R11', 'Rubrique', 'PRM-C07', 'BUD-REC', 'CH-80', 'RUB-801', '', '', 'Frais et honoraires de recouvrement', E, M, 'Non', 'Oui'),
+    ('PRM-R15', 'Rubrique', 'PRM-C07', 'BUD-REC', 'CH-80', 'RUB-802', '', '', 'Suivi des créances', E, A, 'Non', 'Oui'),
+    ('PRM-A11', 'Article', 'PRM-R11', 'BUD-REC', 'CH-80', 'RUB-801', 'ART-8011', '', 'Frais de recouvrement', E, M, 'Oui', 'Oui'),
+    ('PRM-A15', 'Article', 'PRM-R15', 'BUD-REC', 'CH-80', 'RUB-802', 'ART-8021', '', 'Actions de relance et de suivi', E, A, 'Oui', 'Oui'),
 ]
 ecrire('nomenclature',
        ['ID_Ligne_Param', 'ID_Exercice', 'Niveau_Arborescence', 'ID_Parent', 'Code_Budget', 'Code_Chapitre',
@@ -155,8 +173,10 @@ ecrire('nomenclature',
 PARAM = {n[0]: n for n in NOM}
 
 # ----------------------------------------------------------------------------- budgets par structure
-ORDRE_DG = ['PRM-A01', 'PRM-A03', 'PRM-A04', 'PRM-A05', 'PRM-A06', 'PRM-A07', 'PRM-A10', 'PRM-A11']
-ORDRE_AG = ['PRM-A01', 'PRM-A02', 'PRM-A03', 'PRM-A04', 'PRM-A05', 'PRM-A06', 'PRM-A07', 'PRM-A08', 'PRM-A09']
+ORDRE_DG = ['PRM-A01', 'PRM-A03', 'PRM-A04', 'PRM-A05', 'PRM-A06', 'PRM-A07',
+            'PRM-A12', 'PRM-A13', 'PRM-A14', 'PRM-A09', 'PRM-A10', 'PRM-A11', 'PRM-A15']
+ORDRE_AG = ['PRM-A01', 'PRM-A02', 'PRM-A03', 'PRM-A04', 'PRM-A05', 'PRM-A06', 'PRM-A07', 'PRM-A08',
+            'PRM-A12', 'PRM-A13', 'PRM-A14', 'PRM-A09', 'PRM-A10', 'PRM-A11', 'PRM-A15']
 NOTIFIE = {  # montants notifiés par article et par structure (A01/A02 : valeurs de ton Excel)
     'PRM-A01': {'DG': 100000, 'AW-16': 45000, 'AW-31': 38000, 'AW-25': 36000, 'AW-30': 30000, 'AW-23': 28000},
     'PRM-A02': {'AW-16': 90000, 'AW-31': 75000, 'AW-25': 70000, 'AW-30': 55000, 'AW-23': 50000},
@@ -166,9 +186,13 @@ NOTIFIE = {  # montants notifiés par article et par structure (A01/A02 : valeur
     'PRM-A06': {'DG': 60000, 'AW-16': 25000, 'AW-31': 22000, 'AW-25': 18000, 'AW-30': 15000, 'AW-23': 16000},
     'PRM-A07': {'DG': 24000, 'AW-16': 9000, 'AW-31': 8000, 'AW-25': 7000, 'AW-30': 8500, 'AW-23': 6000},
     'PRM-A08': {'AW-16': 35000, 'AW-31': 28000, 'AW-25': 25000, 'AW-30': 20000, 'AW-23': 22000},
-    'PRM-A09': {'AW-16': 400000, 'AW-31': 350000, 'AW-25': 300000, 'AW-30': 260000, 'AW-23': 220000},
-    'PRM-A10': {'DG': 1500000},
-    'PRM-A11': {'DG': 120000},
+    'PRM-A12': {'DG': 250000, 'AW-16': 80000, 'AW-31': 70000, 'AW-25': 60000, 'AW-30': 55000, 'AW-23': 45000},
+    'PRM-A13': {'DG': 120000, 'AW-16': 40000, 'AW-31': 35000, 'AW-25': 30000, 'AW-30': 28000, 'AW-23': 22000},
+    'PRM-A14': {'DG': 200000, 'AW-16': 60000, 'AW-31': 50000, 'AW-25': 45000, 'AW-30': 70000, 'AW-23': 40000},
+    'PRM-A09': {'DG': 1500000, 'AW-16': 400000, 'AW-31': 350000, 'AW-25': 300000, 'AW-30': 260000, 'AW-23': 220000},
+    'PRM-A10': {'DG': 300000, 'AW-16': 150000, 'AW-31': 120000, 'AW-25': 100000, 'AW-30': 90000, 'AW-23': 80000},
+    'PRM-A11': {'DG': 120000, 'AW-16': 40000, 'AW-31': 35000, 'AW-25': 30000, 'AW-30': 28000, 'AW-23': 25000},
+    'PRM-A15': {'DG': 60000, 'AW-16': 20000, 'AW-31': 18000, 'AW-25': 16000, 'AW-30': 15000, 'AW-23': 12000},
 }
 REALISE_EXCEL = {('DG', 'PRM-A01'): (95000, 110000), ('AW-16', 'PRM-A01'): (42000, 48000),
                  ('AW-16', 'PRM-A02'): (80000, 95000), ('AW-31', 'PRM-A02'): (70000, 82000)}
@@ -196,11 +220,11 @@ MVT = [
     ['MVT-001', 'Réaménagement', '2026-03-10', 'AW-16', 'LB-26-AW16-02', 'AW-16', 'LB-26-AW16-01', 5000, 'Ajustement loyers agence Alger', 'Validé', 'USR-002', '2026-03-12'],
     ['MVT-002', 'Transfert', '2026-04-08', 'DG', 'LB-26-DG-01', 'AW-31', 'LB-26-AW31-02', 8000, 'Appui sessions formation Oran', 'Validé', 'USR-002', '2026-04-10'],
     ['MVT-003', 'Transfert', '2026-05-20', 'AW-16', 'LB-26-AW16-02', 'AW-31', 'LB-26-AW31-02', 4000, 'Demande transfert en attente de validation', 'En attente', '', ''],
-    ['MVT-004', 'Réaménagement', '2026-06-08', 'AW-25', 'LB-26-AW25-07', 'AW-25', 'LB-26-AW25-06', 1500, 'Besoin de missions supplémentaires (salon régional)', 'Validé', 'USR-002', '2026-06-12'],
+    ['MVT-004', 'Réaménagement', '2026-06-08', 'AW-25', 'LB-26-AW25-10', 'AW-25', 'LB-26-AW25-06', 1500, 'Crédits mobilier réaffectés aux missions (salon régional)', 'Validé', 'USR-002', '2026-06-12'],
     ['MVT-005', 'Transfert', '2026-06-28', 'DG', 'LB-26-DG-03', 'AW-30', 'LB-26-AW30-04', 5000, 'Appui fournitures agence Ouargla', 'Validé', 'USR-002', '2026-07-02'],
     ['MVT-006', 'Réaménagement', '2026-11-18', 'DG', 'LB-26-DG-02', 'DG', 'LB-26-DG-05', 4000, 'Renfort missions fin d\'année', 'En attente', '', ''],
     ['MVT-007', 'Transfert', '2026-09-14', 'AW-31', 'LB-26-AW31-08', 'AW-23', 'LB-26-AW23-08', 3000, 'Appui événement Annaba', 'Rejeté', 'USR-002', '2026-09-20'],
-    ['MVT-008', 'Transfert', '2026-11-25', 'AW-16', 'LB-26-AW16-09', 'AW-30', 'LB-26-AW30-09', 10000, 'Soutien micro-financement Sud', 'En attente', '', ''],
+    ['MVT-008', 'Transfert', '2026-11-25', 'AW-16', 'LB-26-AW16-09', 'AW-30', 'LB-26-AW30-09', 10000, 'Soutien équipement informatique Sud', 'En attente', '', ''],
 ]
 ecrire('mouvements',
        ['ID_Mouvement', 'Type_Mouvement', 'Date_Demande', 'Code_Structure_Source', 'ID_Ligne_Bud_Source',
@@ -210,20 +234,24 @@ ecrire('mouvements',
 # ----------------------------------------------------------------------------- engagements + opérations
 TABLE_EXEC = {'PRM-A02': 'EXEC_BUD_ACCOMPAGNEMENT', 'PRM-A08': 'EXEC_BUD_ACCOMPAGNEMENT',
               'PRM-A09': 'EXEC_BUD_FINANCEMENT', 'PRM-A10': 'EXEC_BUD_FINANCEMENT',
-              'PRM-A11': 'EXEC_BUD_RECOUVREMENT'}
+              'PRM-A11': 'EXEC_BUD_RECOUVREMENT', 'PRM-A15': 'EXEC_BUD_RECOUVREMENT'}
 OBJET = {
     'PRM-A01': 'Bail et charges locatives {s}', 'PRM-A02': 'Sessions de formation et coaching {s}',
     'PRM-A04': 'Achat fournitures de bureau {s}', 'PRM-A05': 'Dotation carburant véhicules {s}',
     'PRM-A06': 'Missions et déplacements {s}', 'PRM-A08': 'Salons et événements {s}',
-    'PRM-A09': 'Micro-financement jeunes porteurs {s}', 'PRM-A10': "Prêts d'honneur enveloppe centrale",
-    'PRM-A11': 'Prestations de recouvrement',
+    'PRM-A09': "Prêts d'honneur jeunes porteurs {s}", 'PRM-A10': 'Micro-financement de projets {s}',
+    'PRM-A11': 'Honoraires et frais de recouvrement {s}', 'PRM-A12': 'Acquisition matériel informatique {s}',
+    'PRM-A13': 'Acquisition mobilier de bureau {s}', 'PRM-A14': "Travaux d'aménagement des locaux {s}",
+    'PRM-A15': 'Actions de relance et de suivi des créances {s}',
 }
 LIBELLE = {
     'PRM-A01': 'Paiement loyer et charges {m}', 'PRM-A02': 'Facture formateurs session {m}',
     'PRM-A03': 'Facture énergie {m}', 'PRM-A04': 'Achat fournitures {m}', 'PRM-A05': 'Bons carburant {m}',
     'PRM-A06': 'Frais de mission {m}', 'PRM-A07': 'Abonnement télécom {m}',
-    'PRM-A08': 'Participation salon / événement {m}', 'PRM-A09': 'Décaissement micro-financement {m}',
-    'PRM-A10': 'Décaissement prêts d\'honneur {m}', 'PRM-A11': 'Honoraires recouvrement {m}',
+    'PRM-A08': 'Participation salon / événement {m}', 'PRM-A09': "Décaissement prêts d'honneur {m}",
+    'PRM-A10': 'Décaissement micro-financement {m}', 'PRM-A11': 'Honoraires recouvrement {m}',
+    'PRM-A12': 'Livraison matériel informatique {m}', 'PRM-A13': 'Livraison mobilier {m}',
+    'PRM-A14': 'Situation de travaux {m}', 'PRM-A15': 'Frais de relance {m}',
 }
 MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre',
         'Octobre', 'Novembre', 'Décembre']
