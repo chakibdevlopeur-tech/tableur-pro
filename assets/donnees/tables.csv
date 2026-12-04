@@ -1,0 +1,8 @@
+﻿ID_Table;Code_Table;Nom_Table;Volet;Perimetre_Structure;Statut
+TBL-001;OPS_ENGAGEMENT;Table des opérations d'Engagement;Commun (Exploitation & Métier);DG & Agences;Active
+TBL-002;EXEC_BUD_EXPLOITATION;Table opérations exécution du budget Exploitation;Exploitation;DG & Agences;Active
+TBL-003;EXEC_BUD_FINANCEMENT;Table opérations exécution du budget Financement;Métier;DG & Agences;Active
+TBL-004;EXEC_BUD_RECOUVREMENT;Table opérations exécution du budget Recouvrement;Métier;DG & Agences;Active
+TBL-005;EXEC_BUD_ACCOMPAGNEMENT;Table opérations exécution du budget Accompagnement;Métier - Agences;Agences Uniquement;Active
+TBL-006;MVT_REAMENAG_TRANSFERT;Table des Réaménagements et Transferts budgétaires;Commun (Exploitation & Métier);DG & Agences;Active
+TBL-007;BUDGET_STRUCTURE_SUIVI;Table d'élaboration, arbitrage & suivi budgétaire par structure;Commun (Exploitation & Métier);DG & Agences;Active

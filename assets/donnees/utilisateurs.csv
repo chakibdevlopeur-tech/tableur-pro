@@ -1,0 +1,10 @@
+﻿ID_Utilisateur;Matricule;Nom_Prenom;Email;Role;Type_Structure;Code_Structure;Departement;Statut
+USR-001;MAT-1000;Amine Zerhouni;a.zerhouni@entreprise.dz;Super admin;Direction Générale;DG;Systèmes / IT;Actif
+USR-002;MAT-1001;Karim Benali;k.benali@entreprise.dz;Admin;Direction Générale;DG;Budget;Actif
+USR-003;MAT-1002;Nadia Mansouri;n.mansouri@entreprise.dz;Utilisateur;Direction Générale;DG;Comptabilité;Actif
+USR-004;MAT-1003;Sofiane Haddad;s.haddad@entreprise.dz;Utilisateur;Direction Générale;DG;Moyens généraux;Actif
+USR-005;MAT-2001;Yacine Boudiaf;y.boudiaf@entreprise.dz;Utilisateur;Agence Wilaya;AW-16;Budget;Actif
+USR-006;MAT-2002;Meriem Zerrouki;m.zerrouki@entreprise.dz;Utilisateur;Agence Wilaya;AW-31;Budget;Actif
+USR-007;MAT-2003;Rachid Touati;r.touati@entreprise.dz;Utilisateur;Agence Wilaya;AW-30;Comptabilité;Actif
+USR-008;MAT-2004;Lilia Cherif;l.cherif@entreprise.dz;Utilisateur;Agence Wilaya;AW-25;Budget;Actif
+USR-009;MAT-2005;Omar Bensalem;o.bensalem@entreprise.dz;Utilisateur;Agence Wilaya;AW-23;Budget;Actif

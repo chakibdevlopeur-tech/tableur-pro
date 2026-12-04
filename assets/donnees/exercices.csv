@@ -1,0 +1,4 @@
+﻿ID_Exercice;Exercice;Libelle;Statut_Cycle;Date_Ouverture_Prep;Date_Validation_DG;Date_Notification_Tutelle;Autoriser_Saisie_Agences;Seuil_Alerte_Conso;Notes
+EX-2025;2025;Budget Exercice 2025;Clôturé;2024-08-05;2024-10-20;2024-12-15;Non;0.85;Exercice clôturé : lecture seule.
+EX-2026;2026;Budget Exercice 2026;En exécution;2025-08-04;2025-10-18;2025-12-10;Non;0.85;"Budget notifié en cours d'exécution ; alerte à 85 %."
+EX-2027;2027;Budget Exercice 2027;Paramétrage;2026-08-03;;;Non;0.85;Reprise paramétrage 2026 et mise à jour des chapitres/rubriques/articles/sous-articles.
