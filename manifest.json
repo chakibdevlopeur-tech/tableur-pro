@@ -1,0 +1,10 @@
+{
+  "name": "Gestion Budgétaire",
+  "short_name": "Budget",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0B0F19",
+  "theme_color": "#6366F1",
+  "description": "Gestion budgétaire : planification, suivi et contrôle",
+  "orientation": "any"
+}

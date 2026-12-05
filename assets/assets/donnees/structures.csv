@@ -1,0 +1,7 @@
+﻿Code_Structure;Nom_Structure;Type_Structure;Zone_Region;Wilaya;Volet_Exploitation;Volet_Metier;Statut
+DG;Direction Générale;Direction Générale;National (Siège);;Oui;DG;Active
+AW-16;Agence Wilaya d'Alger;Agence Wilaya;Wilayas Nord et Hauts Plateaux;16 - Alger (Centre);Oui;Agences;Active
+AW-31;Agence Wilaya d'Oran;Agence Wilaya;Wilayas Nord et Hauts Plateaux;31 - Oran (Ouest);Oui;Agences;Active
+AW-25;Agence Wilaya de Constantine;Agence Wilaya;Wilayas Nord et Hauts Plateaux;25 - Constantine (Est);Oui;Agences;Active
+AW-30;Agence Wilaya d'Ouargla;Agence Wilaya;Wilayas Sud;30 - Ouargla (Sud-Est);Oui;Agences;Active
+AW-23;Agence Wilaya d'Annaba;Agence Wilaya;Wilayas Frontalières;23 - Annaba (Frontière Est);Oui;Agences;Active
