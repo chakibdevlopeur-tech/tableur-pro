@@ -30,6 +30,7 @@ class _PageExecutionState extends State<PageExecution> {
   String _table = '';
   String _structure = '';
   String _statut = '';
+  String _budget = '';
   String _recherche = '';
 
   AppState get app => widget.app;
@@ -43,6 +44,8 @@ class _PageExecutionState extends State<PageExecution> {
       if (_table.isNotEmpty && o.codeTable != _table) return false;
       if (_structure.isNotEmpty && o.codeStructure != _structure) return false;
       if (_statut.isNotEmpty && o.statut != _statut) return false;
+      if (_budget.isNotEmpty && app.depot.nomenclatureDe(app.idExercice).every((p) =>
+          !(p.codeBudget == _budget && p.id == app.depot.ligneBudget(o.idLigneBud)?.idLigneParam))) return false;
       if (q.isEmpty) return true;
       return o.id.toLowerCase().contains(q) ||
           o.libelle.toLowerCase().contains(q) ||
@@ -66,7 +69,8 @@ class _PageExecutionState extends State<PageExecution> {
     final ok = await afficherFormulaire(
       context,
       titre: 'Nouvelle opération d\'exécution',
-      intro: 'Le mois est calculé automatiquement à partir de la date pour les lignes suivies par mois.',
+      intro: 'Le mois est calculé automatiquement à partir de la date pour les lignes suivies par mois. '
+          'Pour une ligne de recettes (recouvrement), le montant saisi est le montant RECOUVRÉ.',
       champs: [
         ChampChoix(
           cle: 'table',
@@ -87,6 +91,7 @@ class _PageExecutionState extends State<PageExecution> {
         ChampChoix(
           cle: 'fiche',
           label: 'Fiche d\'engagement',
+          visible: (v) => !_estRecette(v['ligne']),
           aide: 'Obligatoire si la ligne exige une fiche (seules les fiches visées sont proposées).',
           options: (v) => [
             for (final e in app.depot.engagements)
@@ -96,7 +101,13 @@ class _PageExecutionState extends State<PageExecution> {
         ),
         ChampDate(cle: 'date', label: 'Date de l\'opération', obligatoire: true, initial: isoDate(DateTime.now())),
         const ChampTexte(cle: 'libelle', label: 'Libellé', obligatoire: true),
-        const ChampNombre(cle: 'montant', label: 'Montant consommé', obligatoire: true),
+        const ChampNombre(cle: 'montant', label: 'Montant (consommé ou recouvré)', obligatoire: true),
+        ChampNombre(
+          cle: 'qte',
+          label: 'Nombre (Nbr)',
+          aide: 'Ex : nombre de dossiers, de jeunes formés, d\'équipements acquis.',
+          visible: (v) => _param(v['ligne'])?.suiviQuantite ?? false,
+        ),
         ChampChoix(
           cle: 'statut',
           label: 'Statut',
@@ -119,6 +130,7 @@ class _PageExecutionState extends State<PageExecution> {
           mois: '',
           libelle: v['libelle']!,
           montant: parseNumberText(v['montant'] ?? '') ?? 0,
+          quantite: parseNumberText(v['qte'] ?? '') ?? 0,
           statut: v['statut']!.isEmpty ? StatutOperation.comptabilise : v['statut']!,
         ),
         app.utilisateur,
@@ -129,6 +141,13 @@ class _PageExecutionState extends State<PageExecution> {
       if (mounted) afficherMessage(context, 'Opération enregistrée.');
     }
   }
+
+  LigneParam? _param(String? idLigneBud) {
+    final lb = app.depot.ligneBudget(idLigneBud ?? '');
+    return lb == null ? null : app.depot.ligneParam(lb.idLigneParam);
+  }
+
+  bool _estRecette(String? idLigneBud) => _param(idLigneBud)?.estRecette ?? false;
 
   Future<void> _agir(Operation o, bool comptabiliser) async {
     final err = comptabiliser
@@ -150,13 +169,21 @@ class _PageExecutionState extends State<PageExecution> {
       return AccesRefuse(th: th, table: 'Exécution du budget');
     }
     final lignes = _lignes();
-    final total = lignes.where((o) => o.comptabilisee).fold<double>(0, (a, o) => a + o.montant);
+    // Dépenses et recettes sont comptées à part : on ne les additionne jamais.
+    double somme(bool recette) => lignes
+        .where((o) => o.comptabilisee && _estRecette(o.idLigneBud) == recette)
+        .fold<double>(0, (a, o) => a + o.montant);
+    final devise = app.depot.parametres.devise;
+    final resume = [
+      'consommé ${fmtMontant(somme(false))} $devise',
+      if (lignes.any((o) => _estRecette(o.idLigneBud))) 'recouvré ${fmtMontant(somme(true))} $devise',
+    ].join(' · ');
     final structures = d.structuresVisibles();
 
     return PageListe(
       th: th,
       titre: 'Exécution du budget',
-      sousTitre: 'Exercice ${app.exercice.annee} · ${lignes.length} opération(s) · consommé ${fmtMontant(total)} DA',
+      sousTitre: 'Exercice ${app.exercice.annee} · ${lignes.length} opération(s) · $resume',
       bandeau: app.exercice.enExecution
           ? null
           : Bandeau('La saisie d\'opérations n\'est possible que pendant l\'étape « ${Cycle.enExecution} ».',
@@ -172,6 +199,14 @@ class _PageExecutionState extends State<PageExecution> {
       ],
       filtres: [
         ChampRecherche(onChanged: (v) => setState(() => _recherche = v)),
+        FiltreChoix(
+          th: th,
+          label: 'Budget',
+          valeur: _budget,
+          options: app.optionsBudgets(),
+          onChanged: (v) => setState(() => _budget = v),
+          largeur: 200,
+        ),
         FiltreChoix(
           th: th,
           label: 'Table',
@@ -211,6 +246,10 @@ class _PageExecutionState extends State<PageExecution> {
           Colonne('Mois', 80, (o) => o.mois),
           Colonne('Libellé', 250, (o) => o.libelle),
           Colonne('Montant', 90, (o) => fmtMontant(o.montant), droite: true, tri: (o) => o.montant),
+          Colonne('Nbr', 110, (o) {
+            final p = _param(o.idLigneBud);
+            return (p?.suiviQuantite ?? false) ? '${fmtMontant(o.quantite)} ${p!.uniteQuantite}' : '';
+          }, droite: true, tri: (o) => o.quantite),
           Colonne('Statut', 115, (o) => o.statut,
               tri: (o) => o.statut, cellule: (c, o) => PuceStatut(o.statut, th)),
           Colonne('Actions', 90, (o) => '', cellule: (c, o) {

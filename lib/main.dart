@@ -12,7 +12,6 @@
 
 import 'package:flutter/material.dart';
 
-import 'config/app_config.dart';
 import 'config/theme.dart';
 import 'data/chargeur.dart';
 import 'state/app_state.dart';
@@ -52,7 +51,7 @@ class _BudgetAppState extends State<BudgetApp> {
         return ListenableBuilder(
           listenable: app,
           builder: (context, _) => MaterialApp(
-            title: AppConfig.nomAppli,
+            title: app.depot.parametres.nomApplication,
             debugShowCheckedModeBanner: false,
             theme: construireTheme(app.th),
             home: Coque(app: app),

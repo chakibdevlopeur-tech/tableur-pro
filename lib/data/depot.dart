@@ -7,6 +7,7 @@
 // Les écrans et les règles métier n'auront pas besoin de changer.
 
 import '../domain/entites.dart';
+import 'parametres.dart';
 
 class DepotDonnees {
   final List<Utilisateur> utilisateurs;
@@ -19,6 +20,8 @@ class DepotDonnees {
   final List<Mouvement> mouvements;
   final List<Engagement> engagements;
   final List<Operation> operations;
+  final Parametres parametres;
+  final Listes listes;
 
   DepotDonnees({
     required this.utilisateurs,
@@ -31,7 +34,10 @@ class DepotDonnees {
     required this.mouvements,
     required this.engagements,
     required this.operations,
-  });
+    Parametres? parametres,
+    Listes? listes,
+  })  : parametres = parametres ?? Parametres(),
+        listes = listes ?? Listes();
 
   // ----------------------------------------------------------- recherches
 

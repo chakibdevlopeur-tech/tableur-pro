@@ -20,6 +20,7 @@ class PageTableauBord extends StatefulWidget {
 
 class _PageTableauBordState extends State<PageTableauBord> {
   String _structure = '';
+  String _budget = ''; // '' = toutes les dépenses ; sinon code d'un budget
 
   AppState get app => widget.app;
   DashTheme get th => app.th;
@@ -31,6 +32,7 @@ class _PageTableauBordState extends State<PageTableauBord> {
       droits: app.droits,
       idExercice: app.idExercice,
       structure: _structure,
+      budget: _budget,
     );
     return LayoutBuilder(builder: (context, bc) {
       final large = bc.maxWidth >= 980;
@@ -56,8 +58,10 @@ class _PageTableauBordState extends State<PageTableauBord> {
                 _ligne(large, 262, [_Part(600, _carteAlertes(d)), _Part(591, _carteClassement(d))]),
                 const SizedBox(height: 12),
                 Text(
-                  'Chiffres calculés en direct : budget actuel = notifié + mouvements validés ; '
-                  'engagé = fiches visées ; consommé = opérations comptabilisées.',
+                  d.recette
+                      ? 'Recettes : l\'objectif est suivi séparément des dépenses ; recouvré = opérations comptabilisées.'
+                      : 'Chiffres calculés en direct : budget actuel = notifié + mouvements validés ; '
+                          'engagé = fiches visées ; consommé = opérations comptabilisées. Les recettes sont à part.',
                   style: TextStyle(fontSize: 10.5, color: th.ink2),
                 ),
               ],
@@ -163,15 +167,16 @@ class _PageTableauBordState extends State<PageTableauBord> {
       spacing: 12,
       children: [
         Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text('Tableau de bord budgétaire',
+          Text(d.recette ? 'Tableau de bord — recettes' : 'Tableau de bord budgétaire',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: th.ink)),
           const SizedBox(height: 2),
           Text(
-              'Exercice ${d.exercice.annee}  ·  ${d.exercice.statutCycle}  ·  '
+              '${d.nomVue}  ·  Exercice ${d.exercice.annee}  ·  ${d.exercice.statutCycle}  ·  '
               '${d.plusieursStructures ? '${d.codesStructures.length} structures' : app.depot.nomStructure(d.codesStructures.first)}',
               style: TextStyle(fontSize: 11, color: th.ink2)),
         ]),
         Wrap(spacing: 10, runSpacing: 8, children: [
+          _choixBudget(),
           if (structures.length > 1)
             SizedBox(
               width: 250,
@@ -188,6 +193,35 @@ class _PageTableauBordState extends State<PageTableauBord> {
           BoutonAction(th: th, principal: true, texte: 'Design', icone: Icons.palette_outlined, onTap: _ouvrirDesign),
         ]),
       ],
+    );
+  }
+
+  /// Choix de la vue : toutes les dépenses (sans recettes) ou un budget précis.
+  /// Les recettes (ex : recouvrement) ne sont jamais additionnées aux dépenses.
+  Widget _choixBudget() {
+    final budgets = app.budgets();
+    final valide = _budget.isEmpty || budgets.any((b) => b.codeBudget == _budget);
+    return SizedBox(
+      width: 290,
+      child: InputDecorator(
+        decoration: const InputDecoration(labelText: 'Budget affiché'),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: valide ? _budget : '',
+            isDense: true,
+            isExpanded: true,
+            items: [
+              const DropdownMenuItem(value: '', child: Text('Dépenses — tous les budgets')),
+              for (final b in budgets)
+                DropdownMenuItem(
+                  value: b.codeBudget,
+                  child: Text('${b.intitule}${b.estRecette ? '  (recettes)' : ''}', overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (v) => setState(() => _budget = v ?? ''),
+          ),
+        ),
+      ),
     );
   }
 
@@ -317,13 +351,13 @@ class _PageTableauBordState extends State<PageTableauBord> {
                       style: TextStyle(fontSize: 10, color: Colors.white.withAlpha(190), height: 1.3)),
                 ),
                 const Spacer(),
-                Text('Reste à consommer', style: TextStyle(fontSize: 9.5, color: Colors.white.withAlpha(190))),
+                Text(d.libReste, style: TextStyle(fontSize: 9.5, color: Colors.white.withAlpha(190))),
                 SizedBox(
                   height: 54,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text('${fmtCompact(t.reste)} DA',
+                    child: Text('${fmtCompact(t.reste < 0 && d.recette ? 0 : t.reste)} ${d.devise}',
                         style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, color: Colors.white)),
                   ),
                 ),
@@ -333,7 +367,7 @@ class _PageTableauBordState extends State<PageTableauBord> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: Colors.white.withAlpha(240), borderRadius: BorderRadius.circular(12)),
-                  child: Text('Engagé : ${fmtPct(t.tauxEngage, dec: 0)} du budget',
+                  child: Text(d.recette ? 'Réalisé : ${fmtPct(t.tauxConso, dec: 0)} de l\'objectif' : 'Engagé : ${fmtPct(t.tauxEngage, dec: 0)} du budget',
                       style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF3730A3))),
                 ),
               ]),
@@ -360,7 +394,7 @@ class _PageTableauBordState extends State<PageTableauBord> {
                       left: 0,
                       right: 0,
                       top: 86,
-                      child: Text('consommé',
+                      child: Text(d.recette ? 'recouvré' : 'consommé',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 10, color: Colors.white.withAlpha(200))),
                     ),
@@ -377,7 +411,7 @@ class _PageTableauBordState extends State<PageTableauBord> {
     return _carteAvec(
       Icons.bar_chart_rounded,
       d.titreBarres,
-      'Top 10  ·  montants consommés',
+      'Top 10  ·  montants ${d.recette ? 'recouvrés' : 'consommés'}',
       SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
         child: BarList(
@@ -544,9 +578,9 @@ class _PageTableauBordState extends State<PageTableauBord> {
         ),
         const SizedBox(height: 4),
         Row(children: [
-          _legende(th.primary, 'Consommé'),
+          _legende(th.primary, d.libConso),
           const SizedBox(width: 14),
-          _legende(th.accent, 'Engagé (visé)'),
+          _legende(th.accent, d.libSerie2),
         ]),
       ]),
     );
@@ -560,8 +594,8 @@ class _PageTableauBordState extends State<PageTableauBord> {
     }
     return _carteAvec(
       Icons.pie_chart_outline,
-      'Répartition du budget par volet',
-      'Part du budget actuel',
+      d.titreVolets,
+      'Part du ${d.recette ? 'objectif' : 'budget actuel'}',
       items.isEmpty
           ? Center(child: Text('Aucune donnée', style: TextStyle(color: th.ink2)))
           : Row(children: [
@@ -699,7 +733,7 @@ class _PageTableauBordState extends State<PageTableauBord> {
   Widget _carteReste(DonneesTableauDeBord d) {
     return _carteAvec(
       Icons.savings_outlined,
-      'Reste à consommer par chapitre',
+      '${d.libReste} par chapitre',
       'Ligne pointillée : la moyenne',
       SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),

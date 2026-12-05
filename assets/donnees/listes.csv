@@ -1,0 +1,14 @@
+﻿Liste;Valeur;Ordre;Actif
+zone_region;National (Siège);1;Oui
+zone_region;Wilayas Nord et Hauts Plateaux;2;Oui
+zone_region;Wilayas Sud;3;Oui
+zone_region;Wilayas Frontalières;4;Oui
+departement;Systèmes / IT;1;Oui
+departement;Budget;2;Oui
+departement;Comptabilité;3;Oui
+departement;Moyens généraux;4;Oui
+departement;Ressources humaines;5;Oui
+unite_quantite;Jeunes formés;1;Oui
+unite_quantite;Dossiers financés;2;Oui
+unite_quantite;Dossiers recouvrés;3;Oui
+unite_quantite;Équipements acquis;4;Oui

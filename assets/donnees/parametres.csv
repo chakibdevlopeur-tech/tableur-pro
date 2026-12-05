@@ -1,0 +1,10 @@
+﻿Cle;Valeur;Description
+nom_application;Gestion Budgétaire;Nom affiché dans le menu et sur les documents
+nom_organisation;Organisation de promotion de l'entrepreneuriat des jeunes;Nom de l'organisation sur les documents
+devise;DA;Devise affichée à côté des montants
+seuil_alerte_defaut;0.85;Seuil d'alerte de consommation si l'exercice n'en définit pas
+seuil_recette_prorata;0.8;Recettes : alerte « sous objectif » si le recouvré est sous cette part de l'objectif au prorata des mois écoulés
+roles_globaux;Super admin|Admin;Rôles qui voient toutes les structures (séparés par |)
+signature_demandeur;Le demandeur;Titre de la case de signature du demandeur
+signature_budget;Département Budget;Titre de la case de signature du Budget
+signature_direction;La Direction;Titre de la case de signature de la Direction

@@ -54,7 +54,8 @@ class _PageMouvementsState extends State<PageMouvements> {
     final d = app.droits;
     final sits = app.calc.situations(ex.id);
     List<Option> options(bool source) {
-      final l = sits.values.where((s) => !source || d.voitStructure(s.ligne.codeStructure)).toList()
+      // Les recettes (recouvrement) ne font jamais l'objet d'un mouvement.
+      final l = sits.values.where((s) => !s.estRecette && (!source || d.voitStructure(s.ligne.codeStructure))).toList()
         ..sort((a, b) {
           final c = a.ligne.codeStructure.compareTo(b.ligne.codeStructure);
           return c != 0 ? c : a.codeLigne.compareTo(b.codeLigne);
@@ -142,7 +143,7 @@ class _PageMouvementsState extends State<PageMouvements> {
     return PageListe(
       th: th,
       titre: 'Réaménagements et transferts',
-      sousTitre: 'Exercice ${app.exercice.annee} · validés ${fmtMontant(valide)} DA · en attente ${fmtMontant(enAttente)} DA',
+      sousTitre: 'Exercice ${app.exercice.annee} · validés ${fmtMontant(valide)} ${app.depot.parametres.devise} · en attente ${fmtMontant(enAttente)} ${app.depot.parametres.devise}',
       bandeau: app.exercice.enExecution
           ? null
           : Bandeau('Les mouvements ne sont possibles que pendant l\'étape « ${Cycle.enExecution} ».',

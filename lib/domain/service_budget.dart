@@ -19,7 +19,7 @@ class ServiceBudget {
   final DateTime Function() maintenant;
   ServiceBudget(this.depot, {DateTime Function()? horloge}) : maintenant = horloge ?? DateTime.now;
 
-  Calculateur get _calc => Calculateur(depot);
+  Calculateur get _calc => Calculateur(depot, horloge: maintenant);
   Droits _droits(Utilisateur u) => Droits(depot, u);
 
   // ------------------------------------------------------------------ outils
@@ -64,7 +64,12 @@ class ServiceBudget {
     if (m.motif.trim().isEmpty) err.add('Le motif est obligatoire.');
     if (err.isNotEmpty) return err;
 
-    if (src!.idExercice != cib!.idExercice) {
+    final pSrc = depot.ligneParam(src!.idLigneParam);
+    final pCib = depot.ligneParam(cib!.idLigneParam);
+    if ((pSrc?.estRecette ?? false) || (pCib?.estRecette ?? false)) {
+      err.add('Les lignes de recettes (ex : recouvrement) ne font pas l\'objet de réaménagements ni de transferts.');
+    }
+    if (src.idExercice != cib.idExercice) {
       err.add('Les deux lignes doivent appartenir au même exercice.');
     }
     if (src.id == cib.id) err.add('La ligne source et la ligne cible doivent être différentes.');
@@ -147,6 +152,7 @@ class ServiceBudget {
     _exerciceExecution(lb.idExercice, err);
     final p = depot.ligneParam(lb.idLigneParam);
     if (p != null && !p.estImputable) err.add('La ligne « ${p.intitule} » n\'est pas imputable.');
+    if (p != null && p.estRecette) err.add('Une ligne de recettes ne donne pas lieu à un engagement.');
     if (err.isNotEmpty) return err;
 
     e.statutVisa = StatutVisa.enAttente;
@@ -207,18 +213,24 @@ class ServiceBudget {
     if (p != null && !p.estImputable) err.add('La ligne « ${p.intitule} » n\'est pas imputable.');
     if (err.isNotEmpty) return err;
 
-    // Mois : obligatoire et cohérent avec la date pour les lignes suivies par mois.
-    if (p != null && p.mensuel) {
-      if (o.date!.year != ex!.annee) {
-        err.add('La date doit être dans l\'année ${ex.annee} (ligne suivie par mois).');
-      }
-      o.mois = kMois[o.date!.month - 1];
+    final recette = p?.estRecette ?? false;
+
+    // La date doit toujours être dans l'année de l'exercice.
+    if (o.date!.year != ex!.annee) {
+      err.add('La date doit être dans l\'année ${ex.annee}.');
+    }
+    // Mois : renseigné seulement pour les lignes suivies par mois (choix par structure).
+    o.mois = lb.estMensuel(p) ? kMois[o.date!.month - 1] : '';
+
+    // Nombre : obligatoire pour les lignes suivies en nombre, ignoré sinon.
+    if (p != null && p.suiviQuantite) {
+      if (o.quantite < 0) err.add('Le nombre ne peut pas être négatif.');
     } else {
-      o.mois = '';
+      o.quantite = 0;
     }
 
-    // Fiche d'engagement : obligatoire si la ligne l'exige.
-    if (o.numFiche.isNotEmpty || (p?.ficheEngagement ?? false)) {
+    // Fiche d'engagement : obligatoire si la ligne l'exige (jamais pour une recette).
+    if (!recette && (o.numFiche.isNotEmpty || (p?.ficheEngagement ?? false))) {
       final f = depot.engagement(o.numFiche);
       if (f == null) {
         err.add('Cette ligne exige une fiche d\'engagement : choisis une fiche.');
@@ -235,14 +247,15 @@ class ServiceBudget {
       }
     }
 
-    // Jamais de dépassement du budget actuel.
+    // Jamais de dépassement du budget actuel (une recette peut dépasser son objectif).
     final s = _situation(lb.idExercice, lb.id);
-    if (s != null && s.reste < o.montant) {
+    if (!recette && s != null && s.reste < o.montant) {
       err.add('Dépassement : reste à consommer ${s.reste.toStringAsFixed(0)} '
           'pour ${o.montant.toStringAsFixed(0)} demandés.');
     }
     if (err.isNotEmpty) return err;
 
+    if (recette) o.numFiche = '';
     if (!StatutOperation.tous.contains(o.statut) || o.statut == StatutOperation.annule) {
       o.statut = StatutOperation.enCours;
     }
@@ -257,7 +270,7 @@ class ServiceBudget {
     }
     if (o.statut != StatutOperation.enCours) return ['Cette opération est déjà « ${o.statut} ».'];
     final s = _situation(o.idExercice, o.idLigneBud);
-    if (s != null && s.reste < o.montant) {
+    if (s != null && !s.estRecette && s.reste < o.montant) {
       return ['Dépassement : reste à consommer ${s.reste.toStringAsFixed(0)}.'];
     }
     o.statut = StatutOperation.comptabilise;
@@ -283,6 +296,8 @@ class ServiceBudget {
     required double demande,
     required double realiseN1,
     required double notifie,
+    String modeSuivi = '',
+    double quantitePrevue = 0,
     required Utilisateur u,
   }) {
     final err = <String>[];
@@ -312,13 +327,20 @@ class ServiceBudget {
       realiseN1: realiseN1,
       demande: demande,
       notifie: notifie,
+      modeSuivi: modeSuivi,
+      quantitePrevue: quantitePrevue,
     ));
     return err;
   }
 
   /// Modifie la demande / le notifié / le réalisé N-1 d'une ligne.
   Erreurs modifierLigneBudget(LigneBudget b,
-      {required double demande, required double notifie, required double realiseN1, required Utilisateur u}) {
+      {required double demande,
+      required double notifie,
+      required double realiseN1,
+      String? modeSuivi,
+      double? quantitePrevue,
+      required Utilisateur u}) {
     final err = <String>[];
     final ex = depot.exercice(b.idExercice);
     if (ex == null) return ['Exercice introuvable.'];
@@ -329,6 +351,8 @@ class ServiceBudget {
     b.demande = demande;
     b.notifie = notifie;
     b.realiseN1 = realiseN1;
+    if (modeSuivi != null) b.modeSuivi = modeSuivi;
+    if (quantitePrevue != null) b.quantitePrevue = quantitePrevue;
     return err;
   }
 
@@ -424,6 +448,9 @@ class ServiceBudget {
     required String modeSuivi,
     required bool imputable,
     required bool ficheEngagement,
+    String nature = Nature.depense,
+    bool suiviQuantite = false,
+    String uniteQuantite = '',
     required Utilisateur u,
   }) {
     if (!_droits(u).peutAdministrer) return ['Réservé au Département Budget.'];
@@ -443,6 +470,7 @@ class ServiceBudget {
         err.add('Le parent d\'un « $niveau » doit être un « ${Niveau.tous[prof - 1]} ».');
       }
     }
+    if (suiviQuantite && uniteQuantite.trim().isEmpty) err.add('Choisis l\'unité du nombre (ex : Dossiers financés).');
     if (imputable && prof < 3) err.add('Seuls les Articles et Sous-Articles peuvent être imputables.');
     final dejaLa = depot.nomenclatureDe(idExercice).any((p) => p.niveau == niveau && p.code == code.trim());
     if (dejaLa) err.add('Le code « ${code.trim()} » existe déjà à ce niveau.');
@@ -464,6 +492,10 @@ class ServiceBudget {
       estImputable: imputable,
       ficheEngagement: ficheEngagement,
       statutN1N: StatutN1N.nouveau,
+      // La nature se définit au niveau « Budget » et se transmet aux lignes en dessous.
+      nature: parent?.nature ?? nature,
+      suiviQuantite: suiviQuantite,
+      uniteQuantite: suiviQuantite ? uniteQuantite : '',
     );
     final c = code.trim();
     switch (niveau) {
@@ -484,6 +516,55 @@ class ServiceBudget {
     }
     depot.ajouterLigneParam(p);
     return err;
+  }
+
+  /// Modifie une ligne de la nomenclature (intitulé, périmètre, suivi, imputable, nombre...).
+  Erreurs modifierLigneParam(
+    LigneParam p, {
+    required String intitule,
+    required String perimetre,
+    required String modeSuivi,
+    required bool imputable,
+    required bool ficheEngagement,
+    required bool suiviQuantite,
+    required String uniteQuantite,
+    required Utilisateur u,
+  }) {
+    if (!_droits(u).peutAdministrer) return ['Réservé au Département Budget.'];
+    final err = <String>[];
+    final ex = depot.exercice(p.idExercice);
+    if (ex != null && ex.cloture) err.add('L\'exercice ${ex.annee} est clôturé : lecture seule.');
+    if (intitule.trim().isEmpty) err.add('L\'intitulé est obligatoire.');
+    if (imputable && Niveau.profondeur(p.niveau) < 3) {
+      err.add('Seuls les Articles et Sous-Articles peuvent être imputables.');
+    }
+    if (!imputable && depot.budgets.any((b) => b.idLigneParam == p.id)) {
+      err.add('Des budgets sont déjà saisis sur cette ligne : elle doit rester imputable.');
+    }
+    if (suiviQuantite && uniteQuantite.trim().isEmpty) err.add('Choisis l\'unité du nombre.');
+    if (err.isNotEmpty) return err;
+    p.intitule = intitule.trim();
+    p.perimetre = perimetre;
+    p.modeSuivi = modeSuivi;
+    p.estImputable = imputable;
+    p.ficheEngagement = ficheEngagement;
+    p.suiviQuantite = suiviQuantite;
+    p.uniteQuantite = suiviQuantite ? uniteQuantite : '';
+    if (p.statutN1N == StatutN1N.reconduit) p.statutN1N = StatutN1N.modifie;
+    return err;
+  }
+
+  /// Supprime une ligne de la nomenclature si elle n'est utilisée nulle part.
+  Erreurs supprimerLigneParam(LigneParam p, Utilisateur u) {
+    if (!_droits(u).peutAdministrer) return ['Réservé au Département Budget.'];
+    if (depot.nomenclature.any((x) => x.idParent == p.id)) {
+      return ['Cette ligne a des lignes en dessous : supprime-les d\'abord.'];
+    }
+    if (depot.budgets.any((b) => b.idLigneParam == p.id)) {
+      return ['Des budgets sont saisis sur cette ligne : suppression impossible.'];
+    }
+    depot.nomenclature.remove(p);
+    return [];
   }
 
   /// Modifie les règles d'un exercice (seuil d'alerte, ouverture de la saisie aux agences).

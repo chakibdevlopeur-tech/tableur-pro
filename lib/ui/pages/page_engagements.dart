@@ -49,7 +49,7 @@ class _PageEngagementsState extends State<PageEngagements> {
   Future<void> _nouveau() async {
     final d = app.droits;
     final sits = app.situationsVisibles().where((s) =>
-        (s.param?.estImputable ?? false) &&
+        (s.param?.estImputable ?? false) && !s.estRecette &&
         d.peutEditer(CodeTable.engagement, codeStructure: s.ligne.codeStructure)).toList()
       ..sort((a, b) {
         final c = a.ligne.codeStructure.compareTo(b.ligne.codeStructure);

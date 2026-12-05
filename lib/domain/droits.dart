@@ -5,7 +5,7 @@
 //  - Utilisateur : uniquement ce que la feuille Permission lui accorde,
 //    et uniquement pour SA structure.
 
-import '../config/app_config.dart';
+import '../data/parametres.dart';
 import '../config/valeurs.dart';
 import '../data/depot.dart';
 import 'entites.dart';
@@ -19,7 +19,7 @@ class Droits {
   bool get estAdmin => utilisateur.role == Roles.admin;
 
   /// Super admin et Admin voient toutes les structures.
-  bool get estGlobal => AppConfig.rolesGlobaux.contains(utilisateur.role);
+  bool get estGlobal => depot.parametres.liste(Cle.rolesGlobaux).contains(utilisateur.role);
 
   /// Peut modifier la nomenclature, les exercices, les structures, les utilisateurs.
   bool get peutAdministrer => estGlobal;

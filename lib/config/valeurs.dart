@@ -92,6 +92,15 @@ class StatutOperation {
 class Droit {
   static const editeur = 'Editeur';
   static const lecteur = 'Lecteur';
+  static const tous = [editeur, lecteur];
+}
+
+/// Nature d'un budget : une DÉPENSE se consomme, une RECETTE (ex : recouvrement) se réalise.
+/// On n'additionne jamais des dépenses et des recettes.
+class Nature {
+  static const depense = 'Dépense';
+  static const recette = 'Recette';
+  static const toutes = [depense, recette];
 }
 
 /// Résultat du contrôle d'une ligne budgétaire.
@@ -100,6 +109,9 @@ class Alerte {
   static const seuil = 'SEUIL';
   static const surEngage = 'SUR-ENGAGÉ';
   static const depassement = 'DÉPASSEMENT';
+
+  /// Pour les recettes : le réalisé est en retard sur l'objectif.
+  static const sousObjectif = 'SOUS OBJECTIF';
 }
 
 /// Codes des tables (colonne Code_Table de ton Excel).

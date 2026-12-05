@@ -7,8 +7,10 @@ import 'package:flutter/material.dart';
 import '../data/depot.dart';
 import '../domain/calculateur.dart';
 import '../domain/droits.dart';
+import '../config/valeurs.dart';
 import '../domain/entites.dart';
 import '../domain/service_budget.dart';
+import '../domain/service_referentiels.dart';
 import '../ui/dashboard/dash_theme.dart';
 
 /// Les grandes pages de l'application (ordre du menu).
@@ -17,6 +19,7 @@ enum PageId { tableauDeBord, budget, mouvements, engagements, execution, documen
 class AppState extends ChangeNotifier {
   final DepotDonnees depot;
   late final ServiceBudget service = ServiceBudget(depot);
+  late final ServiceReferentiels referentiels = ServiceReferentiels(depot);
 
   Utilisateur utilisateur;
   String idExercice;
@@ -49,6 +52,19 @@ class AppState extends ChangeNotifier {
         .where((s) => codeStructure == null || s.ligne.codeStructure == codeStructure)
         .toList();
   }
+
+  /// Les budgets de l'exercice (Fonctionnement, Équipement, Formation JP...) : ce sont les
+  /// lignes de la nomenclature de niveau « Budget ». Rien n'est écrit en dur : si tu ajoutes
+  /// un budget dans la nomenclature, il apparaît ici.
+  List<LigneParam> budgets() => depot
+      .nomenclatureDe(idExercice)
+      .where((p) => p.niveau == Niveau.budget)
+      .toList()
+    ..sort((a, b) => a.codeBudget.compareTo(b.codeBudget));
+
+  /// Liste « code -> libellé » prête pour un filtre déroulant.
+  List<MapEntry<String, String>> optionsBudgets() =>
+      [for (final b in budgets()) MapEntry(b.codeBudget, b.intitule)];
 
   void allerA(PageId p) {
     page = p;

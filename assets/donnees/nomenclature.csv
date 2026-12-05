@@ -1,46 +1,46 @@
-﻿ID_Ligne_Param;ID_Exercice;Niveau_Arborescence;ID_Parent;Code_Budget;Code_Chapitre;Code_Rubrique;Code_Article;Code_Sous_Article;Intitule_Ligne;Perimetre_Structure;Mode_Suivi;Est_Imputable;Fiche_Engagement;Statut_N1_N
-PRM-B01;EX-2026;Budget;;BUD-FONC;;;;;Budget de Fonctionnement;DG & Agences;Mensuel;Non;Non;Reconduit
-PRM-B05;EX-2026;Budget;;BUD-EQUIP;;;;;Budget d'Équipement;DG & Agences;Annuel;Non;Non;Reconduit
-PRM-B02;EX-2026;Budget;;BUD-FORM;;;;;Budget Formation JP;Agences Uniquement;Mensuel;Non;Non;Reconduit
-PRM-B03;EX-2026;Budget;;BUD-FIN;;;;;Budget Financement;DG & Agences;Annuel;Non;Non;Reconduit
-PRM-B04;EX-2026;Budget;;BUD-REC;;;;;Budget Recouvrement;DG & Agences;Annuel;Non;Non;Reconduit
-PRM-C01;EX-2026;Chapitre;PRM-B01;BUD-FONC;CH-61;;;;Chapitre 61 : Services Extérieurs & Loyers;DG & Agences;Mensuel;Non;Non;Reconduit
-PRM-C03;EX-2026;Chapitre;PRM-B01;BUD-FONC;CH-62;;;;Chapitre 62 : Fournitures & Consommables;DG & Agences;Mensuel;Non;Non;Reconduit
-PRM-C04;EX-2026;Chapitre;PRM-B01;BUD-FONC;CH-63;;;;Chapitre 63 : Missions & Déplacements;DG & Agences;Mensuel;Non;Non;Reconduit
-PRM-C05;EX-2026;Chapitre;PRM-B01;BUD-FONC;CH-64;;;;Chapitre 64 : Communication & Télécoms;DG & Agences;Mensuel;Non;Non;Reconduit
-PRM-R01;EX-2026;Rubrique;PRM-C01;BUD-FONC;CH-61;RUB-611;;;Loyers et charges locatives;DG & Agences;Mensuel;Non;Oui;Reconduit
-PRM-R03;EX-2026;Rubrique;PRM-C01;BUD-FONC;CH-61;RUB-612;;;Eau, énergie et entretien;DG & Agences;Mensuel;Non;Non;Reconduit
-PRM-R04;EX-2026;Rubrique;PRM-C03;BUD-FONC;CH-62;RUB-621;;;Fournitures de bureau;DG & Agences;Mensuel;Non;Oui;Reconduit
-PRM-R05;EX-2026;Rubrique;PRM-C03;BUD-FONC;CH-62;RUB-622;;;Carburant et entretien véhicules;DG & Agences;Mensuel;Non;Oui;Reconduit
-PRM-R06;EX-2026;Rubrique;PRM-C04;BUD-FONC;CH-63;RUB-631;;;Missions et déplacements;DG & Agences;Mensuel;Non;Oui;Reconduit
-PRM-R07;EX-2026;Rubrique;PRM-C05;BUD-FONC;CH-64;RUB-641;;;Téléphonie et internet;DG & Agences;Mensuel;Non;Non;Reconduit
-PRM-A01;EX-2026;Article;PRM-R01;BUD-FONC;CH-61;RUB-611;ART-6111;;Loyers administratifs et locaux;DG & Agences;Mensuel;Oui;Oui;Reconduit
-PRM-SA01;EX-2026;Sous-Article;PRM-A01;BUD-FONC;CH-61;RUB-611;ART-6111;SA-61111;Charges locatives mensuelles;DG & Agences;Mensuel;Oui;Oui;Reconduit
-PRM-A03;EX-2026;Article;PRM-R03;BUD-FONC;CH-61;RUB-612;ART-6121;;Eau, électricité, gaz;DG & Agences;Mensuel;Oui;Non;Reconduit
-PRM-A04;EX-2026;Article;PRM-R04;BUD-FONC;CH-62;RUB-621;ART-6211;;Fournitures de bureau et consommables;DG & Agences;Mensuel;Oui;Oui;Reconduit
-PRM-A05;EX-2026;Article;PRM-R05;BUD-FONC;CH-62;RUB-622;ART-6221;;Carburant;DG & Agences;Mensuel;Oui;Oui;Reconduit
-PRM-A06;EX-2026;Article;PRM-R06;BUD-FONC;CH-63;RUB-631;ART-6311;;Frais de mission et déplacement;DG & Agences;Mensuel;Oui;Oui;Reconduit
-PRM-A07;EX-2026;Article;PRM-R07;BUD-FONC;CH-64;RUB-641;ART-6411;;Abonnements téléphone et internet;DG & Agences;Mensuel;Oui;Non;Reconduit
-PRM-C08;EX-2026;Chapitre;PRM-B05;BUD-EQUIP;CH-21;;;;Chapitre 21 : Matériel & équipements informatiques;DG & Agences;Annuel;Non;Non;Reconduit
-PRM-C09;EX-2026;Chapitre;PRM-B05;BUD-EQUIP;CH-22;;;;Chapitre 22 : Mobilier & aménagements;DG & Agences;Annuel;Non;Non;Reconduit
-PRM-R12;EX-2026;Rubrique;PRM-C08;BUD-EQUIP;CH-21;RUB-211;;;Matériel informatique;DG & Agences;Annuel;Non;Oui;Reconduit
-PRM-R13;EX-2026;Rubrique;PRM-C09;BUD-EQUIP;CH-22;RUB-221;;;Mobilier de bureau;DG & Agences;Annuel;Non;Oui;Reconduit
-PRM-R14;EX-2026;Rubrique;PRM-C09;BUD-EQUIP;CH-22;RUB-222;;;Aménagement des locaux;DG & Agences;Annuel;Non;Oui;Reconduit
-PRM-A12;EX-2026;Article;PRM-R12;BUD-EQUIP;CH-21;RUB-211;ART-2111;;Ordinateurs et périphériques;DG & Agences;Annuel;Oui;Oui;Reconduit
-PRM-A13;EX-2026;Article;PRM-R13;BUD-EQUIP;CH-22;RUB-221;ART-2211;;Mobilier de bureau;DG & Agences;Annuel;Oui;Oui;Reconduit
-PRM-A14;EX-2026;Article;PRM-R14;BUD-EQUIP;CH-22;RUB-222;ART-2221;;Travaux d'aménagement;DG & Agences;Annuel;Oui;Oui;Reconduit
-PRM-C02;EX-2026;Chapitre;PRM-B02;BUD-FORM;CH-70;;;;Chapitre 70 : Accompagnement Jeunes Entrepreneurs;Agences Uniquement;Mensuel;Non;Non;Reconduit
-PRM-R02;EX-2026;Rubrique;PRM-C02;BUD-FORM;CH-70;RUB-701;;;Formation et ateliers d'entrepreneuriat;Agences Uniquement;Mensuel;Non;Oui;Reconduit
-PRM-R08;EX-2026;Rubrique;PRM-C02;BUD-FORM;CH-70;RUB-702;;;Événements et salons;Agences Uniquement;Annuel;Non;Oui;Reconduit
-PRM-A02;EX-2026;Article;PRM-R02;BUD-FORM;CH-70;RUB-701;ART-7011;;Sessions de formation et coaching;Agences Uniquement;Mensuel;Oui;Oui;Reconduit
-PRM-A08;EX-2026;Article;PRM-R08;BUD-FORM;CH-70;RUB-702;ART-7021;;Salons et événements entrepreneuriat;Agences Uniquement;Annuel;Oui;Oui;Reconduit
-PRM-C06;EX-2026;Chapitre;PRM-B03;BUD-FIN;CH-71;;;;Chapitre 71 : Financement des projets jeunes;DG & Agences;Annuel;Non;Non;Reconduit
-PRM-R09;EX-2026;Rubrique;PRM-C06;BUD-FIN;CH-71;RUB-711;;;Prêts d'honneur;DG & Agences;Annuel;Non;Oui;Reconduit
-PRM-R10;EX-2026;Rubrique;PRM-C06;BUD-FIN;CH-71;RUB-712;;;Micro-financement;DG & Agences;Annuel;Non;Oui;Reconduit
-PRM-A09;EX-2026;Article;PRM-R09;BUD-FIN;CH-71;RUB-711;ART-7111;;Prêts d'honneur aux jeunes porteurs de projets;DG & Agences;Annuel;Oui;Oui;Reconduit
-PRM-A10;EX-2026;Article;PRM-R10;BUD-FIN;CH-71;RUB-712;ART-7121;;Micro-financement de projets;DG & Agences;Annuel;Oui;Oui;Reconduit
-PRM-C07;EX-2026;Chapitre;PRM-B04;BUD-REC;CH-80;;;;Chapitre 80 : Recouvrement des créances;DG & Agences;Mensuel;Non;Non;Reconduit
-PRM-R11;EX-2026;Rubrique;PRM-C07;BUD-REC;CH-80;RUB-801;;;Frais et honoraires de recouvrement;DG & Agences;Mensuel;Non;Oui;Reconduit
-PRM-R15;EX-2026;Rubrique;PRM-C07;BUD-REC;CH-80;RUB-802;;;Suivi des créances;DG & Agences;Annuel;Non;Oui;Reconduit
-PRM-A11;EX-2026;Article;PRM-R11;BUD-REC;CH-80;RUB-801;ART-8011;;Frais de recouvrement;DG & Agences;Mensuel;Oui;Oui;Reconduit
-PRM-A15;EX-2026;Article;PRM-R15;BUD-REC;CH-80;RUB-802;ART-8021;;Actions de relance et de suivi;DG & Agences;Annuel;Oui;Oui;Reconduit
+﻿ID_Ligne_Param;ID_Exercice;Niveau_Arborescence;ID_Parent;Code_Budget;Code_Chapitre;Code_Rubrique;Code_Article;Code_Sous_Article;Intitule_Ligne;Perimetre_Structure;Mode_Suivi;Est_Imputable;Fiche_Engagement;Statut_N1_N;Nature;Suivi_Quantite;Unite_Quantite
+PRM-B01;EX-2026;Budget;;BUD-FONC;;;;;Budget de Fonctionnement;DG & Agences;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-B05;EX-2026;Budget;;BUD-EQUIP;;;;;Budget d'Équipement;DG & Agences;Annuel;Non;Non;Reconduit;Dépense;Non;
+PRM-B02;EX-2026;Budget;;BUD-FORM;;;;;Budget Formation JP;Agences Uniquement;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-B03;EX-2026;Budget;;BUD-FIN;;;;;Budget Financement;DG & Agences;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-B04;EX-2026;Budget;;BUD-REC;;;;;Budget Recouvrement (recettes);DG & Agences;Mensuel;Non;Non;Reconduit;Recette;Non;
+PRM-C01;EX-2026;Chapitre;PRM-B01;BUD-FONC;CH-61;;;;Chapitre 61 : Services Extérieurs & Loyers;DG & Agences;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-C03;EX-2026;Chapitre;PRM-B01;BUD-FONC;CH-62;;;;Chapitre 62 : Fournitures & Consommables;DG & Agences;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-C04;EX-2026;Chapitre;PRM-B01;BUD-FONC;CH-63;;;;Chapitre 63 : Missions & Déplacements;DG & Agences;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-C05;EX-2026;Chapitre;PRM-B01;BUD-FONC;CH-64;;;;Chapitre 64 : Communication & Télécoms;DG & Agences;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-R01;EX-2026;Rubrique;PRM-C01;BUD-FONC;CH-61;RUB-611;;;Loyers et charges locatives;DG & Agences;Mensuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-R03;EX-2026;Rubrique;PRM-C01;BUD-FONC;CH-61;RUB-612;;;Eau, énergie et entretien;DG & Agences;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-R04;EX-2026;Rubrique;PRM-C03;BUD-FONC;CH-62;RUB-621;;;Fournitures de bureau;DG & Agences;Mensuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-R05;EX-2026;Rubrique;PRM-C03;BUD-FONC;CH-62;RUB-622;;;Carburant et entretien véhicules;DG & Agences;Mensuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-R06;EX-2026;Rubrique;PRM-C04;BUD-FONC;CH-63;RUB-631;;;Missions et déplacements;DG & Agences;Mensuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-R07;EX-2026;Rubrique;PRM-C05;BUD-FONC;CH-64;RUB-641;;;Téléphonie et internet;DG & Agences;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-A01;EX-2026;Article;PRM-R01;BUD-FONC;CH-61;RUB-611;ART-6111;;Loyers administratifs et locaux;DG & Agences;Mensuel;Oui;Oui;Reconduit;Dépense;Non;
+PRM-SA01;EX-2026;Sous-Article;PRM-A01;BUD-FONC;CH-61;RUB-611;ART-6111;SA-61111;Charges locatives mensuelles;DG & Agences;Mensuel;Oui;Oui;Reconduit;Dépense;Non;
+PRM-A03;EX-2026;Article;PRM-R03;BUD-FONC;CH-61;RUB-612;ART-6121;;Eau, électricité, gaz;DG & Agences;Mensuel;Oui;Non;Reconduit;Dépense;Non;
+PRM-A04;EX-2026;Article;PRM-R04;BUD-FONC;CH-62;RUB-621;ART-6211;;Fournitures de bureau et consommables;DG & Agences;Mensuel;Oui;Oui;Reconduit;Dépense;Non;
+PRM-A05;EX-2026;Article;PRM-R05;BUD-FONC;CH-62;RUB-622;ART-6221;;Carburant;DG & Agences;Mensuel;Oui;Oui;Reconduit;Dépense;Non;
+PRM-A06;EX-2026;Article;PRM-R06;BUD-FONC;CH-63;RUB-631;ART-6311;;Frais de mission et déplacement;DG & Agences;Mensuel;Oui;Oui;Reconduit;Dépense;Non;
+PRM-A07;EX-2026;Article;PRM-R07;BUD-FONC;CH-64;RUB-641;ART-6411;;Abonnements téléphone et internet;DG & Agences;Mensuel;Oui;Non;Reconduit;Dépense;Non;
+PRM-C08;EX-2026;Chapitre;PRM-B05;BUD-EQUIP;CH-21;;;;Chapitre 21 : Matériel & équipements informatiques;DG & Agences;Annuel;Non;Non;Reconduit;Dépense;Non;
+PRM-C09;EX-2026;Chapitre;PRM-B05;BUD-EQUIP;CH-22;;;;Chapitre 22 : Mobilier & aménagements;DG & Agences;Annuel;Non;Non;Reconduit;Dépense;Non;
+PRM-R12;EX-2026;Rubrique;PRM-C08;BUD-EQUIP;CH-21;RUB-211;;;Matériel informatique;DG & Agences;Annuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-R13;EX-2026;Rubrique;PRM-C09;BUD-EQUIP;CH-22;RUB-221;;;Mobilier de bureau;DG & Agences;Annuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-R14;EX-2026;Rubrique;PRM-C09;BUD-EQUIP;CH-22;RUB-222;;;Aménagement des locaux;DG & Agences;Annuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-A12;EX-2026;Article;PRM-R12;BUD-EQUIP;CH-21;RUB-211;ART-2111;;Ordinateurs et périphériques;DG & Agences;Annuel;Oui;Oui;Reconduit;Dépense;Oui;Équipements acquis
+PRM-A13;EX-2026;Article;PRM-R13;BUD-EQUIP;CH-22;RUB-221;ART-2211;;Mobilier de bureau;DG & Agences;Annuel;Oui;Oui;Reconduit;Dépense;Oui;Équipements acquis
+PRM-A14;EX-2026;Article;PRM-R14;BUD-EQUIP;CH-22;RUB-222;ART-2221;;Travaux d'aménagement;DG & Agences;Annuel;Oui;Oui;Reconduit;Dépense;Non;
+PRM-C02;EX-2026;Chapitre;PRM-B02;BUD-FORM;CH-70;;;;Chapitre 70 : Accompagnement Jeunes Entrepreneurs;Agences Uniquement;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-R02;EX-2026;Rubrique;PRM-C02;BUD-FORM;CH-70;RUB-701;;;Formation et ateliers d'entrepreneuriat;Agences Uniquement;Mensuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-R08;EX-2026;Rubrique;PRM-C02;BUD-FORM;CH-70;RUB-702;;;Événements et salons;Agences Uniquement;Annuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-A02;EX-2026;Article;PRM-R02;BUD-FORM;CH-70;RUB-701;ART-7011;;Sessions de formation et coaching;Agences Uniquement;Mensuel;Oui;Oui;Reconduit;Dépense;Oui;Jeunes formés
+PRM-A08;EX-2026;Article;PRM-R08;BUD-FORM;CH-70;RUB-702;ART-7021;;Salons et événements entrepreneuriat;Agences Uniquement;Annuel;Oui;Oui;Reconduit;Dépense;Non;
+PRM-C06;EX-2026;Chapitre;PRM-B03;BUD-FIN;CH-71;;;;Chapitre 71 : Financement des projets jeunes;DG & Agences;Mensuel;Non;Non;Reconduit;Dépense;Non;
+PRM-R09;EX-2026;Rubrique;PRM-C06;BUD-FIN;CH-71;RUB-711;;;Prêts d'honneur;DG & Agences;Mensuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-R10;EX-2026;Rubrique;PRM-C06;BUD-FIN;CH-71;RUB-712;;;Micro-financement;DG & Agences;Mensuel;Non;Oui;Reconduit;Dépense;Non;
+PRM-A09;EX-2026;Article;PRM-R09;BUD-FIN;CH-71;RUB-711;ART-7111;;Prêts d'honneur aux jeunes porteurs de projets;DG & Agences;Mensuel;Oui;Oui;Reconduit;Dépense;Oui;Dossiers financés
+PRM-A10;EX-2026;Article;PRM-R10;BUD-FIN;CH-71;RUB-712;ART-7121;;Micro-financement de projets;DG & Agences;Mensuel;Oui;Oui;Reconduit;Dépense;Oui;Dossiers financés
+PRM-C07;EX-2026;Chapitre;PRM-B04;BUD-REC;CH-80;;;;Chapitre 80 : Recouvrement des créances (recettes);DG & Agences;Mensuel;Non;Non;Reconduit;Recette;Non;
+PRM-R11;EX-2026;Rubrique;PRM-C07;BUD-REC;CH-80;RUB-801;;;Recouvrement des prêts d'honneur;DG & Agences;Mensuel;Non;Non;Reconduit;Recette;Non;
+PRM-R15;EX-2026;Rubrique;PRM-C07;BUD-REC;CH-80;RUB-802;;;Recouvrement du micro-financement;DG & Agences;Mensuel;Non;Non;Reconduit;Recette;Non;
+PRM-A11;EX-2026;Article;PRM-R11;BUD-REC;CH-80;RUB-801;ART-8011;;Recouvrement — prêts d'honneur;DG & Agences;Mensuel;Oui;Non;Reconduit;Recette;Oui;Dossiers recouvrés
+PRM-A15;EX-2026;Article;PRM-R15;BUD-REC;CH-80;RUB-802;ART-8021;;Recouvrement — micro-financement;DG & Agences;Mensuel;Oui;Non;Reconduit;Recette;Oui;Dossiers recouvrés

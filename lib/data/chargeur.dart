@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../domain/entites.dart';
 import 'csv.dart';
 import 'depot.dart';
+import 'parametres.dart';
 
 Future<List<Ligne>> _lire(String nom) async =>
     lireCsv(await rootBundle.loadString('assets/donnees/$nom.csv'));
@@ -22,6 +23,8 @@ Future<DepotDonnees> chargerDepotDemo() async {
   final m = await _lire('mouvements');
   final g = await _lire('engagements');
   final o = await _lire('operations');
+  final r = await _lire('parametres');
+  final li = await _lire('listes');
   return DepotDonnees(
     utilisateurs: u.map(Utilisateur.depuisLigne).toList(),
     structures: s.map(Structure.depuisLigne).toList(),
@@ -33,5 +36,13 @@ Future<DepotDonnees> chargerDepotDemo() async {
     mouvements: m.map(Mouvement.depuisLigne).toList(),
     engagements: g.map(Engagement.depuisLigne).toList(),
     operations: o.map(Operation.depuisLigne).toList(),
+    parametres: Parametres([
+      for (final x in r) Parametre(x['Cle'] ?? '', x['Valeur'] ?? '', x['Description'] ?? ''),
+    ]),
+    listes: Listes([
+      for (final x in li)
+        ValeurListe(x['Liste'] ?? '', (x['Valeur'] ?? '').trim(), int.tryParse(x['Ordre'] ?? '') ?? 0,
+            (x['Actif'] ?? 'Oui') == 'Oui'),
+    ]),
   );
 }

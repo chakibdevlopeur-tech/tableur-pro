@@ -116,8 +116,8 @@ NOM = [
     ('PRM-B01', 'Budget', '', 'BUD-FONC', '', '', '', '', 'Budget de Fonctionnement', E, M, 'Non', 'Non'),
     ('PRM-B05', 'Budget', '', 'BUD-EQUIP', '', '', '', '', "Budget d'Équipement", E, A, 'Non', 'Non'),
     ('PRM-B02', 'Budget', '', 'BUD-FORM', '', '', '', '', 'Budget Formation JP', AG, M, 'Non', 'Non'),
-    ('PRM-B03', 'Budget', '', 'BUD-FIN', '', '', '', '', 'Budget Financement', E, A, 'Non', 'Non'),
-    ('PRM-B04', 'Budget', '', 'BUD-REC', '', '', '', '', 'Budget Recouvrement', E, A, 'Non', 'Non'),
+    ('PRM-B03', 'Budget', '', 'BUD-FIN', '', '', '', '', 'Budget Financement', E, M, 'Non', 'Non'),
+    ('PRM-B04', 'Budget', '', 'BUD-REC', '', '', '', '', 'Budget Recouvrement (recettes)', E, M, 'Non', 'Non'),
     # --- Fonctionnement
     ('PRM-C01', 'Chapitre', 'PRM-B01', 'BUD-FONC', 'CH-61', '', '', '', 'Chapitre 61 : Services Extérieurs & Loyers', E, M, 'Non', 'Non'),
     ('PRM-C03', 'Chapitre', 'PRM-B01', 'BUD-FONC', 'CH-62', '', '', '', 'Chapitre 62 : Fournitures & Consommables', E, M, 'Non', 'Non'),
@@ -152,23 +152,36 @@ NOM = [
     ('PRM-A02', 'Article', 'PRM-R02', 'BUD-FORM', 'CH-70', 'RUB-701', 'ART-7011', '', 'Sessions de formation et coaching', AG, M, 'Oui', 'Oui'),
     ('PRM-A08', 'Article', 'PRM-R08', 'BUD-FORM', 'CH-70', 'RUB-702', 'ART-7021', '', 'Salons et événements entrepreneuriat', AG, A, 'Oui', 'Oui'),
     # --- Financement
-    ('PRM-C06', 'Chapitre', 'PRM-B03', 'BUD-FIN', 'CH-71', '', '', '', 'Chapitre 71 : Financement des projets jeunes', E, A, 'Non', 'Non'),
-    ('PRM-R09', 'Rubrique', 'PRM-C06', 'BUD-FIN', 'CH-71', 'RUB-711', '', '', "Prêts d'honneur", E, A, 'Non', 'Oui'),
-    ('PRM-R10', 'Rubrique', 'PRM-C06', 'BUD-FIN', 'CH-71', 'RUB-712', '', '', 'Micro-financement', E, A, 'Non', 'Oui'),
-    ('PRM-A09', 'Article', 'PRM-R09', 'BUD-FIN', 'CH-71', 'RUB-711', 'ART-7111', '', "Prêts d'honneur aux jeunes porteurs de projets", E, A, 'Oui', 'Oui'),
-    ('PRM-A10', 'Article', 'PRM-R10', 'BUD-FIN', 'CH-71', 'RUB-712', 'ART-7121', '', 'Micro-financement de projets', E, A, 'Oui', 'Oui'),
+    ('PRM-C06', 'Chapitre', 'PRM-B03', 'BUD-FIN', 'CH-71', '', '', '', 'Chapitre 71 : Financement des projets jeunes', E, M, 'Non', 'Non'),
+    ('PRM-R09', 'Rubrique', 'PRM-C06', 'BUD-FIN', 'CH-71', 'RUB-711', '', '', "Prêts d'honneur", E, M, 'Non', 'Oui'),
+    ('PRM-R10', 'Rubrique', 'PRM-C06', 'BUD-FIN', 'CH-71', 'RUB-712', '', '', 'Micro-financement', E, M, 'Non', 'Oui'),
+    ('PRM-A09', 'Article', 'PRM-R09', 'BUD-FIN', 'CH-71', 'RUB-711', 'ART-7111', '', "Prêts d'honneur aux jeunes porteurs de projets", E, M, 'Oui', 'Oui'),
+    ('PRM-A10', 'Article', 'PRM-R10', 'BUD-FIN', 'CH-71', 'RUB-712', 'ART-7121', '', 'Micro-financement de projets', E, M, 'Oui', 'Oui'),
     # --- Recouvrement
-    ('PRM-C07', 'Chapitre', 'PRM-B04', 'BUD-REC', 'CH-80', '', '', '', 'Chapitre 80 : Recouvrement des créances', E, M, 'Non', 'Non'),
-    ('PRM-R11', 'Rubrique', 'PRM-C07', 'BUD-REC', 'CH-80', 'RUB-801', '', '', 'Frais et honoraires de recouvrement', E, M, 'Non', 'Oui'),
-    ('PRM-R15', 'Rubrique', 'PRM-C07', 'BUD-REC', 'CH-80', 'RUB-802', '', '', 'Suivi des créances', E, A, 'Non', 'Oui'),
-    ('PRM-A11', 'Article', 'PRM-R11', 'BUD-REC', 'CH-80', 'RUB-801', 'ART-8011', '', 'Frais de recouvrement', E, M, 'Oui', 'Oui'),
-    ('PRM-A15', 'Article', 'PRM-R15', 'BUD-REC', 'CH-80', 'RUB-802', 'ART-8021', '', 'Actions de relance et de suivi', E, A, 'Oui', 'Oui'),
+    ('PRM-C07', 'Chapitre', 'PRM-B04', 'BUD-REC', 'CH-80', '', '', '', 'Chapitre 80 : Recouvrement des créances (recettes)', E, M, 'Non', 'Non'),
+    ('PRM-R11', 'Rubrique', 'PRM-C07', 'BUD-REC', 'CH-80', 'RUB-801', '', '', 'Recouvrement des prêts d\'honneur', E, M, 'Non', 'Non'),
+    ('PRM-R15', 'Rubrique', 'PRM-C07', 'BUD-REC', 'CH-80', 'RUB-802', '', '', 'Recouvrement du micro-financement', E, M, 'Non', 'Non'),
+    ('PRM-A11', 'Article', 'PRM-R11', 'BUD-REC', 'CH-80', 'RUB-801', 'ART-8011', '', 'Recouvrement — prêts d\'honneur', E, M, 'Oui', 'Non'),
+    ('PRM-A15', 'Article', 'PRM-R15', 'BUD-REC', 'CH-80', 'RUB-802', 'ART-8021', '', 'Recouvrement — micro-financement', E, M, 'Oui', 'Non'),
 ]
+# Suivi en nombre (Nbr) : article -> (unité, prix moyen d'une unité, utilisé pour les données fictives)
+NBR = {
+    'PRM-A02': ('Jeunes formés', 2500),        # hypothèse à confirmer : Formation JP suivie aussi en nombre
+    'PRM-A12': ('Équipements acquis', 45000),
+    'PRM-A13': ('Équipements acquis', 12000),
+    'PRM-A09': ('Dossiers financés', 50000),
+    'PRM-A10': ('Dossiers financés', 30000),
+    'PRM-A11': ('Dossiers recouvrés', 4000),
+    'PRM-A15': ('Dossiers recouvrés', 3000),
+}
+NATURE = {'BUD-REC': 'Recette'}   # tous les autres budgets sont des dépenses
 ecrire('nomenclature',
        ['ID_Ligne_Param', 'ID_Exercice', 'Niveau_Arborescence', 'ID_Parent', 'Code_Budget', 'Code_Chapitre',
         'Code_Rubrique', 'Code_Article', 'Code_Sous_Article', 'Intitule_Ligne', 'Perimetre_Structure',
-        'Mode_Suivi', 'Est_Imputable', 'Fiche_Engagement', 'Statut_N1_N'],
-       [[n[0], 'EX-2026', n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10], n[11], n[12], 'Reconduit']
+        'Mode_Suivi', 'Est_Imputable', 'Fiche_Engagement', 'Statut_N1_N', 'Nature', 'Suivi_Quantite',
+        'Unite_Quantite'],
+       [[n[0], 'EX-2026', n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10], n[11], n[12], 'Reconduit',
+         NATURE.get(n[3], 'Dépense'), 'Oui' if n[0] in NBR else 'Non', NBR[n[0]][0] if n[0] in NBR else '']
         for n in NOM])
 PARAM = {n[0]: n for n in NOM}
 
@@ -197,6 +210,8 @@ NOTIFIE = {  # montants notifiés par article et par structure (A01/A02 : valeur
 REALISE_EXCEL = {('DG', 'PRM-A01'): (95000, 110000), ('AW-16', 'PRM-A01'): (42000, 48000),
                  ('AW-16', 'PRM-A02'): (80000, 95000), ('AW-31', 'PRM-A02'): (70000, 82000)}
 
+# Fonctionnement : certaines structures suivent la ligne par ANNÉE au lieu de par mois.
+MODE_STRUCT = {('AW-30', 'PRM-A07'): 'Annuel', ('AW-23', 'PRM-A07'): 'Annuel', ('AW-25', 'PRM-A03'): 'Annuel'}
 lignes_bud = []   # (id, struct, param, realiseN1, demande, notifie)
 for s in STRUCTS:
     code = s[0]
@@ -210,10 +225,15 @@ for s in STRUCTS:
             dem = round(notif * rnd.uniform(1.05, 1.15), -2)
         lignes_bud.append((f"LB-26-{code.replace('-', '')}-{i:02d}", code, pid, real, dem, notif))
 LB = {l[0]: l for l in lignes_bud}
+def qte_prevue(pid, notif):
+    return round(notif / NBR[pid][1]) if pid in NBR else 0
+
+
 ecrire('budgets',
        ['ID_Ligne_Bud', 'ID_Exercice', 'Code_Structure', 'ID_Ligne_Param', 'Realise_N1',
-        'Demande_Structure', 'Budget_Notifie'],
-       [[l[0], 'EX-2026', l[1], l[2], int(l[3]), int(l[4]), int(l[5])] for l in lignes_bud])
+        'Demande_Structure', 'Budget_Notifie', 'Mode_Suivi', 'Quantite_Prevue'],
+       [[l[0], 'EX-2026', l[1], l[2], int(l[3]), int(l[4]), int(l[5]),
+         MODE_STRUCT.get((l[1], l[2]), ''), qte_prevue(l[2], l[5])] for l in lignes_bud])
 
 # ----------------------------------------------------------------------------- mouvements
 MVT = [
@@ -240,7 +260,7 @@ OBJET = {
     'PRM-A04': 'Achat fournitures de bureau {s}', 'PRM-A05': 'Dotation carburant véhicules {s}',
     'PRM-A06': 'Missions et déplacements {s}', 'PRM-A08': 'Salons et événements {s}',
     'PRM-A09': "Prêts d'honneur jeunes porteurs {s}", 'PRM-A10': 'Micro-financement de projets {s}',
-    'PRM-A11': 'Honoraires et frais de recouvrement {s}', 'PRM-A12': 'Acquisition matériel informatique {s}',
+    'PRM-A11': 'Recouvrement prêts d\'honneur {s}', 'PRM-A12': 'Acquisition matériel informatique {s}',
     'PRM-A13': 'Acquisition mobilier de bureau {s}', 'PRM-A14': "Travaux d'aménagement des locaux {s}",
     'PRM-A15': 'Actions de relance et de suivi des créances {s}',
 }
@@ -249,13 +269,14 @@ LIBELLE = {
     'PRM-A03': 'Facture énergie {m}', 'PRM-A04': 'Achat fournitures {m}', 'PRM-A05': 'Bons carburant {m}',
     'PRM-A06': 'Frais de mission {m}', 'PRM-A07': 'Abonnement télécom {m}',
     'PRM-A08': 'Participation salon / événement {m}', 'PRM-A09': "Décaissement prêts d'honneur {m}",
-    'PRM-A10': 'Décaissement micro-financement {m}', 'PRM-A11': 'Honoraires recouvrement {m}',
+    'PRM-A10': 'Décaissement micro-financement {m}', 'PRM-A11': 'Recouvrement prêts d\'honneur {m}',
     'PRM-A12': 'Livraison matériel informatique {m}', 'PRM-A13': 'Livraison mobilier {m}',
-    'PRM-A14': 'Situation de travaux {m}', 'PRM-A15': 'Frais de relance {m}',
+    'PRM-A14': 'Situation de travaux {m}', 'PRM-A15': 'Recouvrement micro-financement {m}',
 }
 MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre',
         'Octobre', 'Novembre', 'Décembre']
 FICHE_REQUISE = {p[0]: p[12] == 'Oui' for p in NOM}
+RECETTES = {p[0] for p in NOM if p[3] == 'BUD-REC'}
 
 # Valeurs imposées par ton Excel : (fiche, montant) et opérations existantes.
 FICHES_EXCEL = {'LB-26-DG-01': ('FE-2026-001', 75000, 'Bail siège / charges locatives', '2026-02-05', 'USR-002'),
@@ -283,7 +304,7 @@ for lb in lignes_bud:
     if lid in FICHES_EXCEL:
         num, mont, objet, d, viseur = FICHES_EXCEL[lid]
         facteur, ratio = None, None
-    elif FICHE_REQUISE[pid]:
+    elif FICHE_REQUISE[pid] and pid not in RECETTES:
         num_fiche += 1
         num = f'FE-2026-{num_fiche:03d}'
         facteur, ratio = SPECIAL.get(lid, (rnd.uniform(0.80, 0.95), rnd.uniform(0.45, 0.80)))
@@ -299,7 +320,9 @@ for lb in lignes_bud:
         fiche_de_ligne[lid] = (num, mont)
 
     # --- opérations
-    mensuel = PARAM[pid][10] == 'Mensuel'
+    mode = MODE_STRUCT.get((code, pid), PARAM[pid][10])
+    mensuel = mode == 'Mensuel'
+    equip = PARAM[pid][3] == 'BUD-EQUIP'
     table = TABLE_EXEC.get(pid, 'EXEC_BUD_EXPLOITATION')
     deja = OPS_EXCEL.get(lid, [])
     if lid in FICHES_EXCEL:
@@ -307,11 +330,15 @@ for lb in lignes_bud:
         cible = round(mont * ratio_cible, -2)
     elif num:
         cible = round(mont * ratio, -2)
+    elif pid in RECETTES:   # recettes : recouvré par rapport à l'objectif (une ligne volontairement en retard)
+        cible = round(notif * (0.55 if lid == 'LB-26-AW30-14' else rnd.uniform(0.86, 1.04)), -2)
     else:   # lignes sans fiche (eau, télécom) : consommation directe
         cible = round(notif * rnd.uniform(0.62, 0.84), -2)
     reste = cible - sum(o[5] for o in deja)
     if mensuel:
         mois_idx = [m for m in range(2, 12)]   # Février à Novembre
+    elif equip:   # équipement : quelques livraisons dans l'année, à n'importe quel mois
+        mois_idx = sorted(rnd.sample(range(2, 12), rnd.randint(2, 4)))
     else:
         mois_idx = [3, 6, 9, 11]
     mois_idx = [m for m in mois_idx if not any(MOIS.index(o[3]) + 1 == m for o in deja)]
@@ -338,8 +365,9 @@ for lb in lignes_bud:
             oid = f'OP-{idx:03d}'
         else:
             oid = None
+        qte = max(1, round(o[5] / NBR[pid][1])) if pid in NBR else 0
         operations.append([oid, o[0], 'EX-2026', code, lid, o[1] if (num and FICHE_REQUISE[pid]) else '',
-                           o[2], o[3] if mensuel else '', o[4], int(o[5]), 'Comptabilisé'])
+                           o[2], o[3] if mensuel else '', o[4], int(o[5]), 'Comptabilisé', qte])
 
 # numérotation finale (OP-005...)
 compteur = 4
@@ -372,6 +400,31 @@ for o in operations[-6:-3]:
         o[10] = 'En cours'
 ecrire('operations',
        ['ID_Operation', 'Code_Table', 'ID_Exercice', 'Code_Structure', 'ID_Ligne_Bud', 'N_Fiche_Eng',
-        'Date_Operation', 'Mois', 'Libelle_Operation', 'Montant_Consomme', 'Statut_Operation'], operations)
+        'Date_Operation', 'Mois', 'Libelle_Operation', 'Montant_Consomme', 'Statut_Operation',
+        'Quantite'], operations)
 
 print('lignes budget :', len(lignes_bud), '| engagements :', len(engagements), '| opérations :', len(operations))
+
+
+# ----------------------------------------------------------------------------- listes libres et paramètres
+# Ces deux fichiers remplacent tout ce qui était « en dur » : ils se modifient dans l'écran Paramétrage.
+LISTES = []
+for i, z in enumerate(['National (Siège)', 'Wilayas Nord et Hauts Plateaux', 'Wilayas Sud', 'Wilayas Frontalières'], 1):
+    LISTES.append(['zone_region', z, i, 'Oui'])
+for i, d in enumerate(['Systèmes / IT', 'Budget', 'Comptabilité', 'Moyens généraux', 'Ressources humaines'], 1):
+    LISTES.append(['departement', d, i, 'Oui'])
+for i, u in enumerate(['Jeunes formés', 'Dossiers financés', 'Dossiers recouvrés', 'Équipements acquis'], 1):
+    LISTES.append(['unite_quantite', u, i, 'Oui'])
+ecrire('listes', ['Liste', 'Valeur', 'Ordre', 'Actif'], LISTES)
+
+ecrire('parametres', ['Cle', 'Valeur', 'Description'], [
+    ['nom_application', 'Gestion Budgétaire', "Nom affiché dans le menu et sur les documents"],
+    ['nom_organisation', 'Organisation de promotion de l\'entrepreneuriat des jeunes', "Nom de l'organisation sur les documents"],
+    ['devise', 'DA', 'Devise affichée à côté des montants'],
+    ['seuil_alerte_defaut', '0.85', "Seuil d'alerte de consommation si l'exercice n'en définit pas"],
+    ['seuil_recette_prorata', '0.8', "Recettes : alerte « sous objectif » si le recouvré est sous cette part de l'objectif au prorata des mois écoulés"],
+    ['roles_globaux', 'Super admin|Admin', 'Rôles qui voient toutes les structures (séparés par |)'],
+    ['signature_demandeur', 'Le demandeur', 'Titre de la case de signature du demandeur'],
+    ['signature_budget', 'Département Budget', 'Titre de la case de signature du Budget'],
+    ['signature_direction', 'La Direction', 'Titre de la case de signature de la Direction'],
+])

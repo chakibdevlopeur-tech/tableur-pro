@@ -19,6 +19,7 @@ Color couleurStatut(String statut, DashTheme th) {
     case StatutVisa.enAttente:
     case StatutOperation.enCours:
     case Alerte.seuil:
+    case Alerte.sousObjectif:
       return th.warn;
     case StatutMouvement.rejete:
     case StatutOperation.annule:

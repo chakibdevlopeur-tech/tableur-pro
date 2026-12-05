@@ -25,6 +25,7 @@ class PageBudget extends StatefulWidget {
 class _PageBudgetState extends State<PageBudget> {
   String _structure = '';
   String _alerte = '';
+  String _budget = ''; // code du budget (ex : BUD-FONC), '' = tous
   String _recherche = '';
 
   AppState get app => widget.app;
@@ -33,6 +34,7 @@ class _PageBudgetState extends State<PageBudget> {
     final q = _recherche.toLowerCase();
     return app.situationsVisibles(codeStructure: _structure.isEmpty ? null : _structure).where((s) {
       if (_alerte.isNotEmpty && s.alerte != _alerte) return false;
+      if (_budget.isNotEmpty && s.param?.codeBudget != _budget) return false;
       if (q.isEmpty) return true;
       return s.intitule.toLowerCase().contains(q) ||
           s.codeLigne.toLowerCase().contains(q) ||
@@ -83,6 +85,13 @@ class _PageBudgetState extends State<PageBudget> {
         const ChampNombre(cle: 'realise', label: 'Réalisé N-1'),
         const ChampNombre(cle: 'demande', label: 'Demande de la structure'),
         if (d.peutAdministrer) const ChampNombre(cle: 'notifie', label: 'Budget notifié'),
+        _champMode(''),
+        ChampNombre(
+          cle: 'qte',
+          label: 'Nombre prévu',
+          aide: 'Seulement pour les lignes suivies en nombre (Nbr).',
+          visible: (v) => app.depot.ligneParam(v['ligne'] ?? '')?.suiviQuantite ?? false,
+        ),
       ],
       enregistrer: (v) => app.service.creerLigneBudget(
         idExercice: ex.id,
@@ -91,6 +100,8 @@ class _PageBudgetState extends State<PageBudget> {
         demande: parseNumberText(v['demande'] ?? '') ?? 0,
         realiseN1: parseNumberText(v['realise'] ?? '') ?? 0,
         notifie: parseNumberText(v['notifie'] ?? '') ?? 0,
+        modeSuivi: v['mode'] ?? '',
+        quantitePrevue: parseNumberText(v['qte'] ?? '') ?? 0,
         u: app.utilisateur,
       ),
     );
@@ -99,6 +110,19 @@ class _PageBudgetState extends State<PageBudget> {
       if (mounted) afficherMessage(context, 'Ligne de budget créée.');
     }
   }
+
+  /// Choix du mode de suivi d'une ligne pour UNE structure (vide = celui de la nomenclature).
+  ChampChoix _champMode(String initial) => ChampChoix(
+        cle: 'mode',
+        label: 'Mode de suivi pour cette structure',
+        initial: initial,
+        aide: 'Laisse vide pour garder le mode défini dans la nomenclature.',
+        options: (_) => const [
+          Option('', 'Comme la nomenclature'),
+          Option(ModeSuivi.mensuel, 'Par mois'),
+          Option(ModeSuivi.annuel, 'Par année'),
+        ],
+      );
 
   Future<void> _modifier(SituationLigne s) async {
     final b = s.ligne;
@@ -117,12 +141,17 @@ class _PageBudgetState extends State<PageBudget> {
           lectureSeule: !d.peutAdministrer,
           aide: d.peutAdministrer ? null : 'Réservé au Département Budget',
         ),
+        _champMode(b.modeSuivi),
+        if (s.suiviQuantite)
+          ChampNombre(cle: 'qte', label: 'Nombre prévu (${s.unite})', initial: numTexte(b.quantitePrevue)),
       ],
       enregistrer: (v) => app.service.modifierLigneBudget(
         b,
         demande: parseNumberText(v['demande'] ?? '') ?? 0,
         notifie: parseNumberText(v['notifie'] ?? '') ?? 0,
         realiseN1: parseNumberText(v['realise'] ?? '') ?? 0,
+        modeSuivi: v['mode'] ?? '',
+        quantitePrevue: s.suiviQuantite ? (parseNumberText(v['qte'] ?? '') ?? 0) : null,
         u: app.utilisateur,
       ),
     );
@@ -151,17 +180,27 @@ class _PageBudgetState extends State<PageBudget> {
             ligne('Structure', '${s.ligne.codeStructure} — ${app.depot.nomStructure(s.ligne.codeStructure)}'),
             ligne('Code de la ligne', s.codeLigne),
             const Divider(),
+            ligne('Nature', s.estRecette ? 'Recette' : 'Dépense'),
+            ligne('Suivi', s.ligne.estMensuel(s.param) ? 'Par mois' : 'Par année'),
             ligne('Demande de la structure', fmtMontant(s.ligne.demande)),
             ligne('Budget notifié', fmtMontant(s.notifie)),
-            ligne('Réaménagements validés', fmtMontant(s.reamenag)),
-            ligne('Transferts validés', fmtMontant(s.transfert)),
-            ligne('Budget actuel', fmtMontant(s.actuel), gras: true),
+            if (!s.estRecette) ligne('Réaménagements validés', fmtMontant(s.reamenag)),
+            if (!s.estRecette) ligne('Transferts validés', fmtMontant(s.transfert)),
+            ligne(s.estRecette ? 'Objectif de recouvrement' : 'Budget actuel', fmtMontant(s.actuel), gras: true),
             const Divider(),
-            ligne('Engagé (fiches visées)', '${fmtMontant(s.engage)}  (${fmtPct(s.tauxEngage)})'),
-            ligne('Consommé', '${fmtMontant(s.consomme)}  (${fmtPct(s.tauxConso)})'),
-            ligne('Disponible pour engagement', fmtMontant(s.dispoEngagement),
-                c: s.dispoEngagement < 0 ? th.bad : null),
-            ligne('Reste à consommer', fmtMontant(s.reste), c: s.reste < 0 ? th.bad : null),
+            if (!s.estRecette)
+              ligne('Engagé (fiches visées)', '${fmtMontant(s.engage)}  (${fmtPct(s.tauxEngage)})'),
+            ligne(s.estRecette ? 'Recouvré' : 'Consommé', '${fmtMontant(s.consomme)}  (${fmtPct(s.tauxConso)})'),
+            if (!s.estRecette)
+              ligne('Disponible pour engagement', fmtMontant(s.dispoEngagement),
+                  c: s.dispoEngagement < 0 ? th.bad : null),
+            ligne(s.estRecette ? 'Reste à recouvrer' : 'Reste à consommer', fmtMontant(s.reste),
+                c: (!s.estRecette && s.reste < 0) ? th.bad : null),
+            if (s.suiviQuantite) ...[
+              const Divider(),
+              ligne('${s.unite} (prévu)', fmtMontant(s.qtePrevue)),
+              ligne('${s.unite} (réalisé)', '${fmtMontant(s.qteRealisee)}  (${fmtPct(s.tauxQuantite)})'),
+            ],
             const SizedBox(height: 8),
             Row(children: [
               Text('Contrôle : ', style: TextStyle(color: th.ink2)),
@@ -188,35 +227,45 @@ class _PageBudgetState extends State<PageBudget> {
   Widget build(BuildContext context) {
     final th = app.th;
     final lignes = _lignes();
-    final t = app.calc.totaux(lignes);
+    // Jamais de total qui mélange dépenses et recettes : le pied de tableau ne compte que les
+    // dépenses, ou que les recettes si le filtre n'en montre pas d'autres.
+    final nbRecettes = lignes.where((s) => s.estRecette).length;
+    final pourRecettes = nbRecettes > 0 && nbRecettes == lignes.length;
+    final t = app.calc.totaux(lignes.where((s) => s.estRecette == pourRecettes));
+    final libTotal = pourRecettes ? 'TOTAL RECETTES' : 'TOTAL DÉPENSES';
     final colonnes = <Colonne<SituationLigne>>[
       Colonne('Structure', 70, (s) => s.ligne.codeStructure, tri: (s) => s.ligne.codeStructure),
       Colonne('Code', 90, (s) => s.codeLigne, tri: (s) => s.codeLigne),
       Colonne('Ligne budgétaire', 230, (s) => s.intitule, tri: (s) => s.intitule),
       Colonne('Demande', 90, (s) => fmtMontant(s.ligne.demande), droite: true, tri: (s) => s.ligne.demande),
       Colonne('Notifié', 90, (s) => fmtMontant(s.notifie), droite: true, tri: (s) => s.notifie),
-      Colonne('Réaménag.', 85, (s) => fmtMontant(s.reamenag), droite: true, tri: (s) => s.reamenag),
-      Colonne('Transferts', 85, (s) => fmtMontant(s.transfert), droite: true, tri: (s) => s.transfert),
-      Colonne('Budget actuel', 100, (s) => fmtMontant(s.actuel), droite: true, tri: (s) => s.actuel),
-      Colonne('Engagé', 90, (s) => fmtMontant(s.engage), droite: true, tri: (s) => s.engage),
-      Colonne('Consommé', 90, (s) => fmtMontant(s.consomme), droite: true, tri: (s) => s.consomme),
-      Colonne('Dispo. engag.', 95, (s) => fmtMontant(s.dispoEngagement), droite: true, tri: (s) => s.dispoEngagement),
+      Colonne('Réaménag.', 85, (s) => s.estRecette ? '—' : fmtMontant(s.reamenag), droite: true, tri: (s) => s.reamenag),
+      Colonne('Transferts', 85, (s) => s.estRecette ? '—' : fmtMontant(s.transfert), droite: true, tri: (s) => s.transfert),
+      Colonne('Budget actuel / objectif', 120, (s) => fmtMontant(s.actuel), droite: true, tri: (s) => s.actuel),
+      Colonne('Engagé', 90, (s) => s.estRecette ? '—' : fmtMontant(s.engage), droite: true, tri: (s) => s.engage),
+      Colonne('Consommé / recouvré', 120, (s) => fmtMontant(s.consomme), droite: true, tri: (s) => s.consomme),
+      Colonne('Dispo. engag.', 95, (s) => s.estRecette ? '—' : fmtMontant(s.dispoEngagement), droite: true, tri: (s) => s.dispoEngagement),
       Colonne('Reste', 90, (s) => fmtMontant(s.reste), droite: true, tri: (s) => s.reste),
+      Colonne('Suivi', 70, (s) => s.ligne.estMensuel(s.param) ? 'Mois' : 'Année', tri: (s) => s.ligne.estMensuel(s.param) ? 'M' : 'A'),
+      Colonne('Nbr prévu', 80, (s) => s.suiviQuantite ? fmtMontant(s.qtePrevue) : '', droite: true, tri: (s) => s.qtePrevue),
+      Colonne('Nbr réalisé', 80, (s) => s.suiviQuantite ? fmtMontant(s.qteRealisee) : '', droite: true, tri: (s) => s.qteRealisee),
       Colonne('Taux', 70, (s) => fmtPct(s.tauxConso, dec: 0), droite: true, tri: (s) => s.tauxConso),
       Colonne('Contrôle', 120, (s) => s.alerte,
           tri: (s) => s.alerte, cellule: (c, s) => PuceStatut(s.alerte, th)),
     ];
     final totaux = [
-      '', '', 'TOTAL (${t.lignes} lignes)', fmtMontant(t.demande), fmtMontant(t.notifie),
-      fmtMontant(t.reamenag), fmtMontant(t.transfert), fmtMontant(t.actuel), fmtMontant(t.engage),
-      fmtMontant(t.consomme), fmtMontant(t.dispoEngagement), fmtMontant(t.reste),
-      fmtPct(t.tauxConso, dec: 0), '',
+      '', '', '$libTotal (${t.lignes} lignes)', fmtMontant(t.demande), fmtMontant(t.notifie),
+      pourRecettes ? '' : fmtMontant(t.reamenag), pourRecettes ? '' : fmtMontant(t.transfert),
+      fmtMontant(t.actuel), pourRecettes ? '' : fmtMontant(t.engage),
+      fmtMontant(t.consomme), pourRecettes ? '' : fmtMontant(t.dispoEngagement), fmtMontant(t.reste),
+      '', '', '', fmtPct(t.tauxConso, dec: 0), '',
     ];
     final structures = app.droits.structuresVisibles();
     return PageListe(
       th: th,
       titre: 'Budget par structure',
-      sousTitre: 'Exercice ${app.exercice.annee} · ${app.exercice.statutCycle} · montants en DA',
+      sousTitre: 'Exercice ${app.exercice.annee} · ${app.exercice.statutCycle} · montants en ${app.depot.parametres.devise}'
+          '${lignes.any((s) => s.estRecette) && !pourRecettes ? ' · les recettes ne sont pas comptées dans le total' : ''}',
       bandeau: app.exercice.cloture
           ? Bandeau('Exercice clôturé : consultation seule.', Icons.lock_outline, th.warn)
           : null,
@@ -227,7 +276,8 @@ class _PageBudgetState extends State<PageBudget> {
           icone: Icons.picture_as_pdf_outlined,
           onTap: () => ouvrirDocument(GenerateurDocuments(app.depot, app.utilisateur).situationBudgetaire(
               app.idExercice,
-              (_structure.isEmpty ? structures.map((s) => s.code).toList() : [_structure]))),
+              (_structure.isEmpty ? structures.map((s) => s.code).toList() : [_structure]),
+              codeBudget: _budget)),
         ),
         BoutonAction(
           th: th,
@@ -239,6 +289,14 @@ class _PageBudgetState extends State<PageBudget> {
       ],
       filtres: [
         ChampRecherche(onChanged: (v) => setState(() => _recherche = v)),
+        FiltreChoix(
+          th: th,
+          label: 'Budget',
+          valeur: _budget,
+          options: app.optionsBudgets(),
+          onChanged: (v) => setState(() => _budget = v),
+          largeur: 230,
+        ),
         FiltreChoix(
           th: th,
           label: 'Structure',
@@ -256,6 +314,7 @@ class _PageBudgetState extends State<PageBudget> {
             MapEntry(Alerte.seuil, 'Seuil atteint'),
             MapEntry(Alerte.surEngage, 'Sur-engagé'),
             MapEntry(Alerte.depassement, 'Dépassement'),
+            MapEntry(Alerte.sousObjectif, 'Sous objectif (recettes)'),
           ],
           onChanged: (v) => setState(() => _alerte = v),
           largeur: 170,

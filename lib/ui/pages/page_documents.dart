@@ -17,7 +17,8 @@ class PageDocuments extends StatefulWidget {
 }
 
 class _PageDocumentsState extends State<PageDocuments> {
-  String _structure = ''; // '' = toutes les structures visibles
+  String _structure = '';
+  String _budget = ''; // '' = tous les budgets // '' = toutes les structures visibles
 
   AppState get app => widget.app;
 
@@ -82,15 +83,24 @@ class _PageDocumentsState extends State<PageDocuments> {
             onChanged: (v) => setState(() => _structure = v),
             largeur: 280,
           ),
+          const SizedBox(height: 8),
+          FiltreChoix(
+            th: th,
+            label: 'Budget',
+            valeur: _budget,
+            options: app.optionsBudgets(),
+            onChanged: (v) => setState(() => _budget = v),
+            largeur: 280,
+          ),
           const SizedBox(height: 16),
           Wrap(spacing: 14, runSpacing: 14, children: [
             carte(
               Icons.account_balance_outlined,
               'Situation budgétaire',
-              'Notifié, réaménagements, transferts, budget actuel, engagé, consommé, disponible et contrôle, '
-                  'ligne par ligne avec totaux.',
+              'Notifié, budget actuel, engagé, consommé, Nbr et contrôle, ligne par ligne. '
+                  'Dépenses et recettes sont présentées séparément. Filtrable par budget.',
               'Ouvrir',
-              () => ouvrirDocument(gen.situationBudgetaire(id, codes)),
+              () => ouvrirDocument(gen.situationBudgetaire(id, codes, codeBudget: _budget)),
             ),
             carte(
               Icons.calendar_view_month_outlined,

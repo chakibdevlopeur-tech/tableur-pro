@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../config/app_config.dart';
 import '../state/app_state.dart';
 import 'dashboard/dash_theme.dart';
 import 'pages/page_budget.dart';
@@ -103,7 +102,7 @@ class Coque extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(AppConfig.nomAppli,
+            child: Text(app.depot.parametres.nomApplication,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: th.ink)),
           ),
         ]),

@@ -161,6 +161,14 @@ class LigneParam {
   String codeBudget, codeChapitre, codeRubrique, codeArticle, codeSousArticle;
   String intitule, perimetre, modeSuivi, statutN1N;
   bool estImputable, ficheEngagement;
+
+  /// Dépense (se consomme) ou Recette (se réalise, ex : recouvrement).
+  String nature;
+
+  /// Si vrai, la ligne est suivie en NOMBRE en plus du montant (ex : nb d'équipements,
+  /// de dossiers financés). `uniteQuantite` = le mot affiché (ex : « Dossiers financés »).
+  bool suiviQuantite;
+  String uniteQuantite;
   LigneParam({
     required this.id,
     required this.idExercice,
@@ -177,6 +185,9 @@ class LigneParam {
     required this.estImputable,
     required this.ficheEngagement,
     required this.statutN1N,
+    this.nature = Nature.depense,
+    this.suiviQuantite = false,
+    this.uniteQuantite = '',
   });
 
   factory LigneParam.depuisLigne(Ligne r) => LigneParam(
@@ -195,6 +206,9 @@ class LigneParam {
         estImputable: _oui(r, 'Est_Imputable'),
         ficheEngagement: _oui(r, 'Fiche_Engagement'),
         statutN1N: _s(r, 'Statut_N1_N'),
+        nature: _s(r, 'Nature').isEmpty ? Nature.depense : _s(r, 'Nature'),
+        suiviQuantite: _oui(r, 'Suivi_Quantite'),
+        uniteQuantite: _s(r, 'Unite_Quantite'),
       );
 
   LigneParam copie({required String id, required String idExercice, String? idParent}) =>
@@ -214,6 +228,9 @@ class LigneParam {
         estImputable: estImputable,
         ficheEngagement: ficheEngagement,
         statutN1N: StatutN1N.reconduit,
+        nature: nature,
+        suiviQuantite: suiviQuantite,
+        uniteQuantite: uniteQuantite,
       );
 
   /// Le code le plus précis de la ligne (celui du niveau où on se trouve).
@@ -233,6 +250,7 @@ class LigneParam {
   }
 
   bool get mensuel => modeSuivi == ModeSuivi.mensuel;
+  bool get estRecette => nature == Nature.recette;
 }
 
 /// Budget d'une structure sur une ligne imputable, pour un exercice.
@@ -241,6 +259,12 @@ class LigneParam {
 class LigneBudget {
   String id, idExercice, codeStructure, idLigneParam;
   double realiseN1, demande, notifie;
+
+  /// '' = suit le mode de la nomenclature ; sinon « Mensuel » ou « Annuel » pour CETTE structure.
+  String modeSuivi;
+
+  /// Nombre prévu (si la ligne est suivie en nombre).
+  double quantitePrevue;
   LigneBudget({
     required this.id,
     required this.idExercice,
@@ -249,7 +273,12 @@ class LigneBudget {
     required this.realiseN1,
     required this.demande,
     required this.notifie,
+    this.modeSuivi = '',
+    this.quantitePrevue = 0,
   });
+
+  /// Mode de suivi réellement appliqué : celui de la structure, sinon celui de la nomenclature.
+  bool estMensuel(LigneParam? p) => modeSuivi.isNotEmpty ? modeSuivi == ModeSuivi.mensuel : (p?.mensuel ?? false);
 
   factory LigneBudget.depuisLigne(Ligne r) => LigneBudget(
         id: _s(r, 'ID_Ligne_Bud'),
@@ -259,6 +288,8 @@ class LigneBudget {
         realiseN1: _n(r, 'Realise_N1'),
         demande: _n(r, 'Demande_Structure'),
         notifie: _n(r, 'Budget_Notifie'),
+        modeSuivi: _s(r, 'Mode_Suivi'),
+        quantitePrevue: _n(r, 'Quantite_Prevue'),
       );
 }
 
@@ -343,6 +374,9 @@ class Operation {
   String id, codeTable, idExercice, codeStructure, idLigneBud, numFiche, mois, libelle, statut;
   DateTime? date;
   double montant;
+
+  /// Nombre réalisé (si la ligne est suivie en nombre).
+  double quantite;
   Operation({
     required this.id,
     required this.codeTable,
@@ -355,6 +389,7 @@ class Operation {
     required this.libelle,
     required this.montant,
     required this.statut,
+    this.quantite = 0,
   });
 
   factory Operation.depuisLigne(Ligne r) => Operation(
@@ -369,6 +404,7 @@ class Operation {
         libelle: _s(r, 'Libelle_Operation'),
         montant: _n(r, 'Montant_Consomme'),
         statut: _s(r, 'Statut_Operation'),
+        quantite: _n(r, 'Quantite'),
       );
 
   bool get comptabilisee => statut == StatutOperation.comptabilise;

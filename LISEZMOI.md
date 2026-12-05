@@ -38,6 +38,28 @@ test/             tests des règles métier
 outils/           script qui a généré les CSV
 ```
 
+## Rien en dur : ce qui se modifie sans toucher au code
+
+Tout se change dans l'écran **Paramétrage** (Département Budget) :
+
+| Onglet | Ce que tu modifies |
+|---|---|
+| Nomenclature | Budgets, chapitres, rubriques, articles, sous-articles ; nature (Dépense / Recette) ; suivi par mois ou par année ; suivi en nombre (Nbr) et son unité |
+| Structures / Utilisateurs / Permissions | Ajout, modification, désactivation |
+| Listes | Zones, départements, unités du Nbr (renommer = mis à jour partout ; désactiver = retiré des choix) |
+| Paramètres | Nom de l'application et de l'organisation, devise, seuils d'alerte, titres des cases de signature |
+
+Les règles qui pilotent le fonctionnement (étapes du cycle, rôles, statuts de visa...) restent dans `lib/config/valeurs.dart`.
+Les données de démo sont dans `assets/donnees/*.csv` (dont `listes.csv` et `parametres.csv`) ; plus tard, une base de données les remplacera.
+
+## Dépenses et recettes
+
+- Budgets de **dépenses** : Fonctionnement, Équipement, Formation JP, Financement. Budget actuel = notifié + mouvements validés ; engagé = fiches visées ; consommé = opérations comptabilisées.
+- Budget de **recettes** : Recouvrement. Objectif = notifié ; recouvré = opérations comptabilisées. Ni engagement, ni réaménagement, ni transfert. Alerte « SOUS OBJECTIF » si le recouvré est sous 80 % de l'objectif au prorata des mois écoulés (réglage `seuil_recette_prorata`).
+- Recettes et dépenses ne sont **jamais additionnées** : totaux, situations imprimées et tableau de bord les séparent. Le tableau de bord a un sélecteur « Budget affiché ».
+- **Nbr** : une ligne peut être suivie en montant ET en nombre (équipements acquis, dossiers financés, dossiers recouvrés...), avec un nombre prévu sur la ligne de budget et un nombre à chaque opération.
+- **Mode de suivi par structure** : chaque ligne de budget peut être suivie par mois ou par année, au choix de la structure (sinon, mode de la nomenclature). Pour l'annuel, le mois n'est pas demandé.
+
 ## Recettes (cas courants)
 
 - **Changer un libellé de statut ou une liste** : `lib/config/valeurs.dart`.

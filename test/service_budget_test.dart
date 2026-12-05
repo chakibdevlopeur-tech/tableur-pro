@@ -26,7 +26,7 @@ DepotDonnees depotDeTest() {
     ],
     tables: [
       for (final c in [
-        CodeTable.engagement, CodeTable.execExploitation, CodeTable.mouvement, CodeTable.budget
+        CodeTable.engagement, CodeTable.execExploitation, CodeTable.execRecouvrement, CodeTable.mouvement, CodeTable.budget
       ])
         TableMeta(id: 'T-$c', code: c, nom: c, volet: '', perimetre: Perimetre.dgEtAgences, statut: 'Active'),
     ],
@@ -180,5 +180,64 @@ void main() {
     expect(l.length, 2);
     expect(l[0]['B'], 'x;y');
     expect(l[1]['B'], 'dit "oui"');
+  });
+
+  // ------------------------------------------------------ recettes, Nbr, mode par structure
+
+  /// Ajoute un budget de RECETTES (recouvrement) suivi en nombre, pour DG.
+  void ajouterRecette() {
+    depot.nomenclature.add(LigneParam(id: 'PR', idExercice: 'EX', niveau: Niveau.article, idParent: '',
+        codeBudget: 'REC', codeChapitre: 'C', codeRubrique: 'R', codeArticle: 'AR', codeSousArticle: '',
+        intitule: 'Recouvrement', perimetre: Perimetre.dgEtAgences, modeSuivi: ModeSuivi.mensuel,
+        estImputable: true, ficheEngagement: false, statutN1N: StatutN1N.reconduit,
+        nature: Nature.recette, suiviQuantite: true, uniteQuantite: 'Dossiers recouvrés'));
+    depot.budgets.add(LigneBudget(id: 'LB-REC', idExercice: 'EX', codeStructure: 'DG', idLigneParam: 'PR',
+        realiseN1: 0, demande: 0, notifie: 1200, quantitePrevue: 12));
+  }
+
+  test('une recette ne peut pas être engagée ni déplacée', () {
+    ajouterRecette();
+    final e = Engagement(numero: '', idExercice: 'EX', codeStructure: '', idLigneBud: 'LB-REC',
+        date: DateTime(2026, 2, 1), objet: 'x', montant: 100, statutVisa: StatutVisa.enAttente);
+    expect(service.creerEngagement(e, admin), isNotEmpty);
+    expect(service.creerMouvement(mvt(TypeMouvement.reamenagement, 'LB-REC', 'LB-DG', 10), admin), isNotEmpty);
+  });
+
+  test('une recette se réalise sans fiche, avec un nombre, et peut dépasser l\'objectif', () {
+    ajouterRecette();
+    Operation op(double montant, double qte) => Operation(id: '', codeTable: CodeTable.execRecouvrement,
+        idExercice: 'EX', codeStructure: '', idLigneBud: 'LB-REC', numFiche: '',
+        date: DateTime(2026, 2, 10), mois: '', libelle: 'Recouvrement', montant: montant,
+        quantite: qte, statut: StatutOperation.comptabilise);
+    expect(service.creerOperation(op(1000, 8), admin), isEmpty);
+    expect(service.creerOperation(op(500, 5), admin), isEmpty); // 1500 > objectif 1200 : accepté
+    final s = Calculateur(depot).situations('EX')['LB-REC']!;
+    expect(s.consomme, 1500);
+    expect(s.qteRealisee, 13);
+    expect(s.alerte, Alerte.ok);
+  });
+
+  test('recette en retard sur l\'objectif au prorata des mois écoulés', () {
+    ajouterRecette();
+    depot.operations.add(Operation(id: 'O1', codeTable: CodeTable.execRecouvrement, idExercice: 'EX',
+        codeStructure: 'DG', idLigneBud: 'LB-REC', numFiche: '', date: DateTime(2026, 1, 5), mois: 'Janvier',
+        libelle: 'x', montant: 100, statut: StatutOperation.comptabilise));
+    // juin : 6 mois écoulés -> attendu 600, seuil 80 % = 480 ; recouvré 100 -> SOUS OBJECTIF
+    final calc = Calculateur(depot, horloge: () => DateTime(2026, 6, 1));
+    expect(calc.situations('EX')['LB-REC']!.alerte, Alerte.sousObjectif);
+  });
+
+  test('le mois n\'est renseigné que pour les lignes suivies par mois (choix par structure)', () {
+    final lb = depot.ligneBudget('LB-DG')!;
+    Operation op() => Operation(id: '', codeTable: CodeTable.execExploitation, idExercice: 'EX',
+        codeStructure: '', idLigneBud: 'LB-DG', numFiche: '', date: DateTime(2026, 4, 3), mois: '',
+        libelle: 'Eau', montant: 10, statut: StatutOperation.comptabilise);
+    depot.nomenclature.first.ficheEngagement = false;
+    lb.modeSuivi = ModeSuivi.annuel; // cette structure suit la ligne par année
+    expect(service.creerOperation(op(), admin), isEmpty);
+    expect(depot.operations.last.mois, '');
+    lb.modeSuivi = ''; // retour au mode de la nomenclature : mensuel
+    expect(service.creerOperation(op(), admin), isEmpty);
+    expect(depot.operations.last.mois, 'Avril');
   });
 }

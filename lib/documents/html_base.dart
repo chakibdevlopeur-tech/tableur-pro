@@ -2,7 +2,6 @@
 // Les documents sont des pages HTML : le navigateur sait les imprimer ou les enregistrer en PDF.
 // Pour changer l'allure de TOUS les documents (police, couleurs, marges) : modifie `_css`.
 
-import '../config/app_config.dart';
 import '../core/format.dart';
 
 /// Protège le texte saisi (évite que < ou & cassent la page).
@@ -35,6 +34,7 @@ const String _css = '''
   tr.groupe td { font-weight: 700; background: #eef2ff; }
   .fiche td.lib { width: 32%; background: #f3f4f6; font-weight: 600; }
   .alerte-DEPASSEMENT, .alerte-SURENGAGE { color: #b91c1c; font-weight: 700; }
+  .alerte-SOUSOBJECTIF { color: #b45309; font-weight: 700; }
   .alerte-SEUIL { color: #b45309; font-weight: 700; }
   .signatures { display: flex; gap: 14px; margin-top: 26px; page-break-inside: avoid; }
   .signatures .case { flex: 1; border: 1px solid #6b7280; height: 120px; padding: 6px 8px; font-size: 11px; }
@@ -59,10 +59,16 @@ $corps
 </body></html>''';
 }
 
-String entete({required String reference, required String date}) => '''
+String entete({
+  required String reference,
+  required String date,
+  required String organisation,
+  required String application,
+}) =>
+    '''
 <div class="entete">
-  <div><div class="org">${esc(AppConfig.nomOrganisation)}</div>
-       <div>${esc(AppConfig.nomAppli)}</div></div>
+  <div><div class="org">${esc(organisation)}</div>
+       <div>${esc(application)}</div></div>
   <div class="ref">${esc(reference)}<br>Édité le ${esc(date)}</div>
 </div>''';
 
@@ -91,4 +97,4 @@ String signatures(List<String> cases) {
 
 String pied(String texte) => '<div class="pied">${esc(texte)}</div>';
 
-String classeAlerte(String alerte) => 'alerte-${alerte.replaceAll('É', 'E').replaceAll('-', '')}';
+String classeAlerte(String alerte) => 'alerte-${alerte.replaceAll('É', 'E').replaceAll('-', '').replaceAll(' ', '')}';
